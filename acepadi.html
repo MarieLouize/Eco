@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AcePadi — Investor Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+/* ── TOKENS (canonical from design system) ── */
+:root{
+  --canvas:#110d1c;
+  --canvas-bloom-cool:#2a1a50;
+  --canvas-bloom-warm:#3a1e08;
+  --s-highlight:#2e2448;--s-base:#1c1530;--s-shadow:#130e20;--s-border:#2e2448;
+  --s-raised-highlight:#3a2e58;--s-raised-base:#241d3a;--s-raised-shadow:#1a1228;--s-raised-border:#352a50;
+  --s-inset-base:#0e0a18;--s-inset-shadow:#080510;--s-inset-border:#1a1428;
+  --amber:#e8a844;--amber-light:#f2c06a;--amber-mid:#c88830;--amber-dark:#8a5c18;
+  --amber-surface:#1e1306;--amber-surface-hi:#2e1e0a;--amber-border:#4a3010;--t-amber:#f0c870;
+  --sage:#5ecba1;--sage-light:#7ddbb5;--sage-dark:#3a9a74;
+  --sage-surface:#061410;--sage-surface-hi:#0e2418;--sage-border:#143d28;--t-sage:#7ddbb5;
+  --ember:#e8705a;--ember-light:#f08878;
+  --ember-surface:#160806;--ember-surface-hi:#220e0a;--ember-border:#3d1410;--t-ember:#f08878;
+  --violet:#a070e8;--violet-light:#c090ff;
+  --violet-surface:#180e30;--violet-surface-hi:#221440;--violet-border:#3a2460;--t-violet:#c090ff;
+  --t-h:#f0ebff;--t-body:#cdc4e0;--t-soft:#8a84a8;--t-dim:#524d68;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.6);
+  --shadow-md:0 4px 20px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.65);
+  --shadow-lg:0 8px 36px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.7);
+  --gloss:0 1px 0 rgba(255,255,255,.06) inset;
+  --gloss-strong:0 1px 0 rgba(255,255,255,.1) inset;
+  --r-sm:8px;--r-md:14px;--r-lg:18px;--r-xl:24px;--r-pill:100px;
+}
+
+/* ── BASE ── */
+html,body{height:100%;background:var(--canvas);background-image:radial-gradient(ellipse 80% 50% at -10% 0%,var(--canvas-bloom-cool) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 110% 100%,var(--canvas-bloom-warm) 0%,transparent 55%);color:var(--t-body);font-family:'Lora',serif;overflow:hidden;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.22' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");}
+
+/* ── SURFACES ── */
+.surface{background:linear-gradient(158deg,var(--s-highlight) 0%,var(--s-base) 45%,var(--s-shadow) 100%);border:1px solid var(--s-border);border-radius:var(--r-lg);box-shadow:var(--shadow-md),var(--gloss);position:relative;overflow:hidden;}
+.surface::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");}
+.surface-raised{background:linear-gradient(148deg,var(--s-raised-highlight) 0%,var(--s-raised-base) 40%,var(--s-raised-shadow) 100%);border:1px solid var(--s-raised-border);border-radius:var(--r-lg);box-shadow:var(--shadow-lg),var(--gloss);position:relative;overflow:hidden;}
+.surface-inset{background:linear-gradient(175deg,var(--s-inset-base) 0%,var(--s-inset-shadow) 100%);border:1px solid var(--s-inset-border);border-radius:var(--r-md);box-shadow:0 2px 8px rgba(0,0,0,.5) inset,0 1px 0 rgba(255,255,255,.02) inset;}
+.surface-amber{background:linear-gradient(148deg,var(--amber-surface-hi),var(--amber-surface));border:1px solid var(--amber-border);border-radius:var(--r-md);box-shadow:var(--shadow-sm),var(--gloss);}
+.surface-sage{background:linear-gradient(148deg,var(--sage-surface-hi),var(--sage-surface));border:1px solid var(--sage-border);border-radius:var(--r-md);box-shadow:var(--shadow-sm),var(--gloss);}
+.surface-ember{background:linear-gradient(148deg,var(--ember-surface-hi),var(--ember-surface));border:1px solid var(--ember-border);border-radius:var(--r-md);box-shadow:var(--shadow-sm),var(--gloss);}
+.surface-violet{background:linear-gradient(148deg,var(--violet-surface-hi),var(--violet-surface));border:1px solid var(--violet-border);border-radius:var(--r-md);box-shadow:var(--shadow-sm),var(--gloss);}
+.sticky-note{background:linear-gradient(148deg,#2a200a,#1e1606);border:1px solid var(--amber-border);border-left:3px solid var(--amber-mid);border-radius:0 var(--r-md) var(--r-md) 0;padding:12px 14px 12px 16px;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);}
+.sticky-note::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--amber-mid),transparent);opacity:.4;}
+
+/* ── TYPOGRAPHY ── */
+.t-display{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(28px,6vw,46px);line-height:1.05;color:var(--t-h);letter-spacing:-.02em;}
+.t-h1{font-family:'Lora',serif;font-weight:600;font-size:clamp(18px,3.5vw,28px);line-height:1.2;color:var(--t-h);}
+.t-h2{font-family:'Lora',serif;font-weight:600;font-size:clamp(15px,2.5vw,20px);line-height:1.3;color:var(--t-h);}
+.t-h3{font-family:'Nunito',sans-serif;font-weight:800;font-size:clamp(12px,1.8vw,14px);line-height:1.3;color:var(--t-h);}
+.t-body{font-family:'Lora',serif;font-size:clamp(12px,1.6vw,14px);line-height:1.8;color:var(--t-body);}
+.t-sm{font-family:'Lora',serif;font-size:clamp(11px,1.4vw,13px);line-height:1.65;color:var(--t-body);}
+.t-label{font-family:'DM Mono',monospace;font-size:clamp(9px,1.1vw,10px);font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--t-soft);}
+.t-mono{font-family:'DM Mono',monospace;font-size:12px;color:var(--t-amber);letter-spacing:.04em;}
+.t-handwrite{font-family:'Caveat',cursive;font-size:clamp(13px,2vw,16px);line-height:1.55;color:var(--t-amber);}
+.t-num{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(20px,4vw,32px);line-height:1;color:var(--t-h);}
+.t-amber{color:var(--t-amber);}.t-sage{color:var(--t-sage);}.t-ember{color:var(--t-ember);}.t-violet{color:var(--t-violet);}.t-soft{color:var(--t-soft);}.t-dim{color:var(--t-dim);}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--r-pill);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.07em;box-shadow:var(--shadow-sm);}
+.badge-neutral{background:linear-gradient(145deg,var(--s-raised-highlight),var(--s-raised-shadow));border:1px solid var(--s-raised-border);color:var(--t-soft);}
+.badge-amber{background:linear-gradient(145deg,var(--amber-surface-hi),var(--amber-surface));border:1px solid var(--amber-border);color:var(--t-amber);}
+.badge-sage{background:linear-gradient(145deg,var(--sage-surface-hi),var(--sage-surface));border:1px solid var(--sage-border);color:var(--t-sage);}
+.badge-ember{background:linear-gradient(145deg,var(--ember-surface-hi),var(--ember-surface));border:1px solid var(--ember-border);color:var(--t-ember);}
+.badge-violet{background:linear-gradient(145deg,var(--violet-surface-hi),var(--violet-surface));border:1px solid var(--violet-border);color:var(--t-violet);}
+
+/* ── PROGRESS TRACK ── */
+.prog-track{height:5px;border-radius:var(--r-pill);background:var(--s-inset-base);border:1px solid var(--s-inset-border);box-shadow:0 1px 3px rgba(0,0,0,.5) inset;overflow:visible;position:relative;}
+.prog-fill{height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--amber-dark),var(--amber),var(--amber-light));box-shadow:0 0 8px rgba(232,168,68,.45);width:0%;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.prog-fill::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;background:var(--amber-light);border:2px solid var(--s-base);box-shadow:0 0 10px rgba(232,168,68,.7);}
+.prog-fill-sage{background:linear-gradient(90deg,var(--sage-dark),var(--sage),var(--sage-light));box-shadow:0 0 8px rgba(94,203,161,.4);}
+.prog-fill-sage::after{background:var(--sage-light);box-shadow:0 0 10px rgba(94,203,161,.7);}
+.prog-fill-violet{background:linear-gradient(90deg,var(--violet),var(--violet-light));box-shadow:0 0 8px rgba(160,112,232,.4);}
+.prog-fill-violet::after{background:var(--violet-light);box-shadow:0 0 10px rgba(160,112,232,.7);}
+
+/* ── LB ROWS ── */
+.lb-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:linear-gradient(155deg,var(--s-raised-highlight),var(--s-base),var(--s-shadow));border:1px solid var(--s-border);box-shadow:var(--shadow-sm);}
+.lb-row.promo{background:linear-gradient(155deg,#122e1e,#0c1e14);border-color:var(--sage-border);}
+.lb-row.demote{background:linear-gradient(155deg,#221008,#160a06);border-color:var(--ember-border);}
+.lb-row.me{background:linear-gradient(155deg,var(--violet-surface-hi),var(--violet-surface));border-color:var(--violet-border);}
+.lb-rank{font-family:'DM Mono',monospace;font-size:10px;color:var(--t-dim);width:16px;text-align:center;flex-shrink:0;}
+.lb-av{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;background:linear-gradient(145deg,var(--s-raised-highlight),var(--s-shadow));border:1px solid var(--s-border);}
+.lb-name{flex:1;font-family:'Nunito',sans-serif;font-size:12px;font-weight:600;color:var(--t-body);}
+.lb-xp{font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:var(--t-soft);}
+.lb-delta{font-size:9px;font-weight:700;padding:2px 6px;border-radius:var(--r-pill);}
+.lb-delta.up{background:var(--sage-surface-hi);border:1px solid var(--sage-border);color:var(--t-sage);}
+.lb-delta.dn{background:var(--ember-surface-hi);border:1px solid var(--ember-border);color:var(--t-ember);}
+
+/* ── COURSE NODES ── */
+.cnode{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;flex-shrink:0;box-shadow:var(--shadow-md),var(--gloss);}
+.cnode.done{background:linear-gradient(145deg,#1a5535,#0e2e1c);border:1px solid var(--sage-border);color:var(--t-sage);}
+.cnode.active{background:linear-gradient(145deg,var(--s-raised-highlight),var(--s-raised-shadow));border:1px solid var(--s-raised-border);color:var(--t-h);animation:nodePulse 2.5s ease-in-out infinite;}
+.cnode.locked{background:linear-gradient(145deg,var(--s-inset-base),var(--s-inset-shadow));border:1px solid var(--s-inset-border);color:var(--t-dim);}
+.cnode.bypassed{background:linear-gradient(145deg,var(--amber-surface-hi),var(--amber-surface));border:1px solid var(--amber-border);color:var(--t-amber);}
+.nline{width:2px;background:linear-gradient(180deg,var(--s-raised-border),var(--s-border));border-radius:1px;margin:0 auto;}
+.nline.done{background:linear-gradient(180deg,var(--sage-border),var(--sage-surface));}
+
+/* ── STATS PILL ── */
+.stats-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:linear-gradient(148deg,var(--s-raised-highlight),var(--s-raised-base));border:1px solid var(--s-raised-border);border-radius:var(--r-pill);box-shadow:var(--shadow-sm),var(--gloss);}
+.spv{font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;}
+.sps{width:1px;height:13px;background:var(--s-border);}
+
+/* ── NAV ── */
+#nav{position:fixed;top:0;left:0;right:0;height:48px;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:linear-gradient(180deg,rgba(17,13,28,.96),rgba(17,13,28,.8));border-bottom:1px solid var(--s-inset-border);backdrop-filter:blur(12px);}
+.nlogo{font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;color:var(--t-h);}
+.nlogo em{color:var(--t-amber);font-style:normal;}
+.nind{font-family:'DM Mono',monospace;font-size:10px;color:var(--t-dim);letter-spacing:.1em;}
+.nbtns{display:flex;gap:5px;}
+.nbtn{width:28px;height:28px;border-radius:var(--r-sm);border:1px solid var(--s-raised-border);background:linear-gradient(145deg,var(--s-raised-highlight),var(--s-raised-shadow));color:var(--t-soft);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:var(--shadow-sm),var(--gloss);transition:all .18s;}
+.nbtn:hover{border-color:var(--violet-border);color:var(--t-h);}
+.nbtn:disabled{opacity:.3;cursor:not-allowed;}
+#prog{position:fixed;top:48px;left:0;height:2px;z-index:99;background:linear-gradient(90deg,var(--amber-dark),var(--amber),var(--amber-light));box-shadow:0 0 8px rgba(232,168,68,.5);transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+/* ── STAGE ── */
+#stage{position:fixed;top:50px;left:0;right:0;bottom:34px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+#stage::-webkit-scrollbar{display:none;}
+
+/* ── SLIDES ── */
+.slide{min-height:calc(100vh - 84px);width:100%;padding:20px 18px 20px;display:none;flex-direction:column;justify-content:center;max-width:860px;margin:0 auto;position:relative;z-index:1;}
+.slide.active{display:flex;}
+
+/* ── ANIMATION CLASSES ── */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease;}
+.rv.in{opacity:1;transform:translateY(0);}
+.rvl{opacity:0;transform:translateX(-16px);transition:opacity .45s ease,transform .45s ease;}
+.rvl.in{opacity:1;transform:translateX(0);}
+.rvr{opacity:0;transform:translateX(16px);transition:opacity .45s ease,transform .45s ease;}
+.rvr.in{opacity:1;transform:translateX(0);}
+.rvs{opacity:0;transform:scale(.9);transition:opacity .4s ease,transform .4s ease;}
+.rvs.in{opacity:1;transform:scale(1);}
+
+/* ── KEYFRAMES ── */
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+@keyframes shimmer{0%{background-position:200% center;}100%{background-position:-200% center;}}
+@keyframes xpPop{0%{opacity:0;transform:translateY(0) scale(.8);}35%{opacity:1;transform:translateY(-22px) scale(1.15);}100%{opacity:0;transform:translateY(-60px) scale(.9);}}
+@keyframes nodePulse{0%,100%{box-shadow:0 0 0 0 rgba(160,100,255,0),var(--shadow-md);}50%{box-shadow:0 0 0 6px rgba(160,100,255,.12),var(--shadow-md);}}
+@keyframes legendaryShimmer{0%,100%{box-shadow:0 0 16px rgba(160,100,255,.2),var(--shadow-md);}50%{box-shadow:0 0 24px rgba(160,100,255,.38),0 0 8px rgba(232,168,68,.2),var(--shadow-md);}}
+@keyframes timerBlink{0%,100%{opacity:1;}50%{opacity:.55;}}
+@keyframes streakPop{0%{transform:scale(0);}60%{transform:scale(1.2);}100%{transform:scale(1);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes glow{0%,100%{box-shadow:0 0 8px rgba(232,168,68,.3),var(--shadow-md);}50%{box-shadow:0 0 20px rgba(232,168,68,.6),0 0 40px rgba(232,168,68,.15),var(--shadow-md);}}
+@keyframes countUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes scanline{0%{top:-8%;}100%{top:108%;}}
+@keyframes matchCard{0%{opacity:0;transform:scale(.85) translateY(8px);}100%{opacity:1;transform:scale(1) translateY(0);}}
+@keyframes arrowPulse{0%,100%{opacity:.4;transform:scaleX(1);}50%{opacity:1;transform:scaleX(1.04);}}
+
+.shimmer-text{background:linear-gradient(90deg,var(--amber-dark),var(--amber-light),var(--amber),var(--amber-dark));background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite;}
+.glow-anim{animation:glow 2.5s ease-in-out infinite;}
+.float-anim{animation:float 4s ease-in-out infinite;}
+.legendary-anim{animation:legendaryShimmer 3s ease-in-out infinite;}
+
+/* ── DOTS ── */
+#dots{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:100;}
+.dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer;transition:all .2s;}
+.dot.active{background:var(--amber);transform:scale(1.5);}
+
+/* eyebrow */
+.eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--t-amber);margin-bottom:8px;}
+.div-line{height:1px;background:linear-gradient(90deg,var(--s-border),transparent);margin:12px 0;}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+@media(max-width:600px){
+  .g2{grid-template-columns:1fr;}
+  .g3{grid-template-columns:1fr 1fr;}
+  .g4{grid-template-columns:1fr 1fr;}
+  .mob-hide{display:none!important;}
+  .slide{padding:14px 12px;}
+  .mob-stack{flex-direction:column!important;}
+}
+@media(max-width:380px){.g3,.g4{grid-template-columns:1fr;}}
+
+/* ── FEATURE CARD (slide 3+) ── */
+.feat-icon{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;box-shadow:var(--shadow-sm);}
+.feat-icon-amber{background:linear-gradient(145deg,var(--amber-surface-hi),var(--amber-surface));border:1px solid var(--amber-border);box-shadow:0 0 12px rgba(232,168,68,.18),var(--shadow-sm);}
+.feat-icon-violet{background:linear-gradient(145deg,var(--violet-surface-hi),var(--violet-surface));border:1px solid var(--violet-border);box-shadow:0 0 12px rgba(160,112,232,.18),var(--shadow-sm);}
+.feat-icon-sage{background:linear-gradient(145deg,var(--sage-surface-hi),var(--sage-surface));border:1px solid var(--sage-border);box-shadow:0 0 12px rgba(94,203,161,.15),var(--shadow-sm);}
+.feat-icon-ember{background:linear-gradient(145deg,var(--ember-surface-hi),var(--ember-surface));border:1px solid var(--ember-border);}
+
+/* ── XP PARTICLE ── */
+.xp-part{position:absolute;font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;color:var(--t-amber);pointer-events:none;animation:xpPop 1.3s ease forwards;z-index:50;text-shadow:0 0 8px rgba(232,168,68,.6);}
+
+/* flow step */
+.fstep{flex:1;min-width:80px;padding:10px 8px;border-radius:var(--r-md);text-align:center;opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .4s ease;}
+.fstep.vis{opacity:1;transform:translateY(0);}
+.farrow{display:flex;align-items:center;padding:0 2px;font-size:15px;color:var(--t-dim);opacity:0;transition:opacity .3s ease;animation:arrowPulse 2s ease-in-out infinite;}
+.farrow.vis{opacity:1;}
+
+/* tier row */
+.tier-row{display:flex;align-items:center;gap:8px;padding:6px 0;}
+.tier-pip{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nlogo">Ace<em>Padi</em></div>
+  <div class="nind" id="ind">01 / 11</div>
+  <div class="nbtns">
+    <button class="nbtn" id="prev" onclick="prev()" disabled>&#8592;</button>
+    <button class="nbtn" id="nxt" onclick="nxt()">&#8594;</button>
+  </div>
+</nav>
+<div id="prog" style="width:9.09%"></div>
+<div id="stage">
+
+<!-- ══════════════════════════════════════════
+     S1 · COVER
+══════════════════════════════════════════ -->
+<div class="slide active" id="s1">
+  <div style="text-align:center;max-width:560px;margin:0 auto;">
+    <div class="rv" style="transition-delay:0s;">
+      <div class="float-anim glow-anim" style="width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,var(--s-raised-highlight),var(--s-raised-shadow));border:1px solid var(--violet-border);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 0 24px rgba(160,112,232,.25),var(--shadow-lg),var(--gloss);">
+        <span style="font-family:'Nunito',sans-serif;font-weight:900;font-size:20px;color:var(--t-h);">AP</span>
+      </div>
+    </div>
+    <div class="rv eyebrow" style="transition-delay:.08s;">Investor Demo &middot; 2026</div>
+    <h1 class="rv t-display" style="transition-delay:.16s;margin-bottom:12px;">The <span class="shimmer-text">academic OS</span><br>for Nigerian students</h1>
+    <p class="rv t-body" style="transition-delay:.24s;margin-bottom:20px;color:var(--t-soft);">A gamified platform that turns coursework into high-stakes progression. Not a study app &mdash; an <em>achievement platform.</em></p>
+    <div class="rv" style="transition-delay:.32s;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:22px;">
+      <span class="badge badge-neutral">Mobile-first web</span>
+      <span class="badge badge-amber">Nigerian universities</span>
+      <span class="badge badge-sage">V1 &middot; Q2 2026</span>
+      <span class="badge badge-violet">Gamified core</span>
+    </div>
+    <div class="rv" style="transition-delay:.40s;margin-bottom:18px;">
+      <div class="stats-pill" style="margin:0 auto;display:inline-flex;">
+        <span class="spv t-amber">&#11088; XP</span>
+        <div class="sps"></div>
+        <span class="spv t-soft">&#9672; Runes</span>
+        <div class="sps"></div>
+        <span class="spv" style="color:var(--ember);">&#128220; Scrolls</span>
+        <div class="sps"></div>
+        <span class="spv t-sage">&#8358; Naira</span>
+      </div>
+    </div>
+    <p class="rv t-label" style="transition-delay:.52s;opacity:.35;">Press &rarr; or swipe to advance</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S2 · PROBLEM — REALITY vs ACEPADI MAP
+══════════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="rv eyebrow" style="transition-delay:0s;">The Problem</div>
+  <h2 class="rv t-h1" style="transition-delay:.06s;margin-bottom:4px;">Nigerian students are organised by WhatsApp groups and motivated by nothing.</h2>
+  <p class="rv t-sm" style="transition-delay:.1s;color:var(--t-soft);margin-bottom:14px;">Current reality vs. what AcePadi replaces — feature for feature.</p>
+
+  <div class="g2" style="gap:12px;margin-bottom:10px;">
+    <!-- TODAY -->
+    <div class="rvl" style="transition-delay:.14s;">
+      <div class="surface-ember" style="padding:9px 12px;margin-bottom:7px;border-radius:var(--r-md);">
+        <div class="t-label t-ember" style="margin-bottom:1px;">Today&rsquo;s reality</div>
+        <div class="t-h3 t-ember">The status quo</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="surface rv" style="padding:9px 11px;transition-delay:.18s;"><div class="t-label" style="color:var(--t-dim);margin-bottom:2px;">Study resources</div><div class="t-h3" style="font-size:12px;">&#128241; WhatsApp groups &amp; PDF dumps</div><div class="t-sm" style="color:var(--t-dim);font-size:11px;margin-top:1px;">No structure, no accountability, expires at exam season</div></div>
+        <div class="surface rv" style="padding:9px 11px;transition-delay:.22s;"><div class="t-label" style="color:var(--t-dim);margin-bottom:2px;">Motivation</div><div class="t-h3" style="font-size:12px;">&#128564; Fear of failure — no positive loop</div><div class="t-sm" style="color:var(--t-dim);font-size:11px;margin-top:1px;">Students grind near exams, disappear otherwise</div></div>
+        <div class="surface rv" style="padding:9px 11px;transition-delay:.26s;"><div class="t-label" style="color:var(--t-dim);margin-bottom:2px;">Competition</div><div class="t-h3" style="font-size:12px;">&#129335; Anonymous, invisible, irrelevant</div><div class="t-sm" style="color:var(--t-dim);font-size:11px;margin-top:1px;">No visibility into how you rank within your faculty</div></div>
+        <div class="surface rv" style="padding:9px 11px;transition-delay:.30s;"><div class="t-label" style="color:var(--t-dim);margin-bottom:2px;">Content creation</div><div class="t-h3" style="font-size:12px;">&#9999;&#65039; Manual — every student starts from zero</div><div class="t-sm" style="color:var(--t-dim);font-size:11px;margin-top:1px;">Flashcards re-created by thousands of people individually</div></div>
+        <div class="surface rv" style="padding:9px 11px;transition-delay:.34s;"><div class="t-label" style="color:var(--t-dim);margin-bottom:2px;">Peer rewards</div><div class="t-h3" style="font-size:12px;">&#128683; Zero earnings from studying or referring friends</div><div class="t-sm" style="color:var(--t-dim);font-size:11px;margin-top:1px;">Helping peers and spreading the platform earns nothing</div></div>
+      </div>
+    </div>
+
+    <!-- ACEPADI -->
+    <div class="rvr" style="transition-delay:.14s;">
+      <div class="surface-amber" style="padding:9px 12px;margin-bottom:7px;border-radius:var(--r-md);">
+        <div class="t-label t-amber" style="margin-bottom:1px;">AcePadi replaces it with</div>
+        <div class="t-h3 t-amber">The achievement OS</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="surface-violet rv" style="padding:9px 11px;transition-delay:.18s;border-radius:var(--r-lg);"><div class="t-label t-violet" style="margin-bottom:2px;">Studio + AI generation</div><div class="t-h3" style="font-size:12px;">&#128218; Upload notes &rarr; AI flashcards &amp; quizzes instantly</div><div class="t-sm" style="font-size:11px;color:var(--t-body);margin-top:1px;">Spend a Scroll, get a complete study pack in minutes</div></div>
+        <div class="surface-violet rv" style="padding:9px 11px;transition-delay:.22s;border-radius:var(--r-lg);"><div class="t-label t-violet" style="margin-bottom:2px;">XP + Rune economy</div><div class="t-h3" style="font-size:12px;">&#11088; Earned rewards with real spend utility</div><div class="t-sm" style="font-size:11px;color:var(--t-body);margin-top:1px;">Daily streaks, bypass tokens, XP boosts — constant pull</div></div>
+        <div class="surface-violet rv" style="padding:9px 11px;transition-delay:.26s;border-radius:var(--r-lg);"><div class="t-label t-violet" style="margin-bottom:2px;">4-tier league system</div><div class="t-h3" style="font-size:12px;">&#127942; Course &middot; Faculty &middot; Institution &middot; National</div><div class="t-sm" style="font-size:11px;color:var(--t-body);margin-top:1px;">Weekly resets, promotion zones, real demotion stakes</div></div>
+        <div class="surface-violet rv" style="padding:9px 11px;transition-delay:.30s;border-radius:var(--r-lg);"><div class="t-label t-violet" style="margin-bottom:2px;">Pioneer + Studio mode</div><div class="t-h3" style="font-size:12px;">&#9889; Shared AI-generated packs, community-built</div><div class="t-sm" style="font-size:11px;color:var(--t-body);margin-top:1px;">Creators earn XP + Runes when their packs get upvoted</div></div>
+        <div class="surface-violet rv" style="padding:9px 11px;transition-delay:.34s;border-radius:var(--r-lg);"><div class="t-label t-violet" style="margin-bottom:2px;">Referral economy</div><div class="t-h3" style="font-size:12px;">&#8358; Real Naira earnings — &#8358;1,200&ndash;&#8358;3,300 per referral</div><div class="t-sm" style="font-size:11px;color:var(--t-body);margin-top:1px;">Direct bank withdrawal — students become a sales force</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stat bar -->
+  <div class="rv surface" style="transition-delay:.48s;padding:10px 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+    <div style="text-align:center;flex:1;min-width:70px;"><div class="t-num t-amber" id="stat1" style="font-size:clamp(16px,3vw,24px);">0</div><div class="t-label" style="margin-top:2px;">University students in Nigeria</div></div>
+    <div style="width:1px;height:32px;background:var(--s-border);" class="mob-hide"></div>
+    <div style="text-align:center;flex:1;min-width:70px;"><div class="t-num t-ember" id="stat2" style="font-size:clamp(16px,3vw,24px);">0</div><div class="t-label" style="margin-top:2px;">% study primarily via WhatsApp</div></div>
+    <div style="width:1px;height:32px;background:var(--s-border);" class="mob-hide"></div>
+    <div style="text-align:center;flex:1;min-width:70px;"><div class="t-num t-sage" style="font-size:clamp(16px,3vw,24px);">&#8358;0</div><div class="t-label" style="margin-top:2px;">Gamified academic platforms today</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S3 · TRIPLE ECONOMY
+══════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div id="xp-ctr" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:10;"></div>
+  <div class="rv eyebrow">Feature 1 of 6</div>
+  <h2 class="rv t-h1" style="transition-delay:.06s;margin-bottom:4px;">The triple economy</h2>
+  <p class="rv t-sm" style="transition-delay:.10s;color:var(--t-soft);margin-bottom:14px;">Three distinct value systems — none interchangeable. This is what separates AcePadi from any XP-badge combo.</p>
+
+  <div class="g3" style="margin-bottom:10px;">
+    <!-- XP -->
+    <div class="rvl surface" style="transition-delay:.14s;padding:14px;">
+      <div class="feat-icon feat-icon-amber" style="margin-bottom:10px;">&#11088;</div>
+      <div class="t-h3 t-amber" style="margin-bottom:4px;">XP &mdash; Status</div>
+      <div class="t-sm" style="margin-bottom:10px;font-size:11px;">Pure academic standing. Cannot be spent. Drives league position, rank badges, and achievement unlocks.</div>
+      <div class="prog-track" style="margin-bottom:4px;"><div class="prog-fill" style="--w:72%;"></div></div>
+      <div class="t-label t-amber">4,280 / 5,000 &middot; Lv 7</div>
+      <div class="div-line"></div>
+      <div class="t-sm" style="color:var(--t-soft);font-size:11px;">+80 topic &middot; +200 module &middot; +500 course &middot; +150 weekly target</div>
+    </div>
+    <!-- RUNES -->
+    <div class="rv surface" style="transition-delay:.20s;padding:14px;">
+      <div class="feat-icon feat-icon-violet" style="margin-bottom:10px;">&#9672;</div>
+      <div class="t-h3 t-violet" style="margin-bottom:4px;">Runes &mdash; Utility</div>
+      <div class="t-sm" style="margin-bottom:10px;font-size:11px;">In-game currency with real spend value. Freeze streaks, bypass module locks, buy hints, boost XP multiplier.</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;">
+        <span class="badge badge-violet" style="font-size:9px;">8&#9672; streak freeze</span>
+        <span class="badge badge-violet" style="font-size:9px;">40&#9672; bypass module</span>
+        <span class="badge badge-violet" style="font-size:9px;">30&#9672; 2&times;XP boost</span>
+      </div>
+      <div class="div-line"></div>
+      <div class="t-sm" style="color:var(--t-soft);font-size:11px;">Setup wizard awards 30&#9672; — the first earned currency students feel.</div>
+    </div>
+    <!-- SCROLLS -->
+    <div class="rvr surface" style="transition-delay:.26s;padding:14px;">
+      <div class="feat-icon feat-icon-amber" style="margin-bottom:10px;">&#128220;</div>
+      <div class="t-h3 t-amber" style="margin-bottom:4px;">Scrolls &mdash; Studio fuel</div>
+      <div class="t-sm" style="margin-bottom:10px;font-size:11px;">Consumable. Spend to process course material into AI-generated study packs. Never earned — purchased or granted by plan.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;">
+        <div class="surface-inset" style="padding:7px;text-align:center;border-radius:8px;"><div class="t-label t-amber" style="font-size:8px;">&le;20 pages</div><div style="font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;color:var(--t-amber);">1&#128220;</div></div>
+        <div class="surface-inset" style="padding:7px;text-align:center;border-radius:8px;"><div class="t-label t-amber" style="font-size:8px;">21&ndash;60 pages</div><div style="font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;color:var(--t-amber);">2&#128220;</div></div>
+      </div>
+      <div class="t-sm" style="color:var(--t-soft);font-size:11px;">Every Scroll spend = a direct revenue signal. Studio is the monetisation engine.</div>
+    </div>
+  </div>
+
+  <!-- Naira -->
+  <div class="rv surface-amber" style="transition-delay:.34s;padding:11px 14px;border-radius:var(--r-md);">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div style="font-size:22px;flex-shrink:0;">&#8358;</div>
+      <div style="flex:1;min-width:130px;">
+        <div class="t-h3 t-amber" style="margin-bottom:2px;">Naira &mdash; Real referral earnings</div>
+        <div class="t-sm" style="color:var(--t-soft);font-size:11px;">Students earn &#8358;1,200&ndash;&#8358;3,300 per paying referral. Withdrawn to verified Nigerian bank accounts. Not points — actual income that turns students into a distributed sales force.</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;"><div class="t-label" style="margin-bottom:2px;">Per Scholar+ referral</div><div class="t-num t-amber" style="font-size:clamp(18px,3vw,26px);">&#8358;3,300</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S4 · LEAGUE SYSTEM
+══════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="rv eyebrow">Feature 2 of 6</div>
+  <h2 class="rv t-h1" style="transition-delay:.06s;margin-bottom:4px;">The league system</h2>
+  <p class="rv t-sm" style="transition-delay:.10s;color:var(--t-soft);margin-bottom:14px;">Four concurrent leagues. Weekly resets every Monday 00:00 WAT. Promotion and demotion have real visual stakes — and emotional ones.</p>
+
+  <div class="g2" style="gap:12px;align-items:start;">
+    <div>
+      <div class="g2" style="gap:7px;margin-bottom:10px;">
+        <div class="rv surface-violet" style="transition-delay:.14s;padding:9px 11px;border-radius:var(--r-md);"><div class="t-label t-violet" style="margin-bottom:2px;">Course league</div><div class="t-h3" style="font-size:11px;">Same course code, globally</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);margin-top:2px;">Top 20% promoted each week</div></div>
+        <div class="rv surface-violet" style="transition-delay:.18s;padding:9px 11px;border-radius:var(--r-md);"><div class="t-label t-violet" style="margin-bottom:2px;">Faculty league</div><div class="t-h3" style="font-size:11px;">Same faculty, same institution</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);margin-top:2px;">Top 10 displayed, bottom 5 marked</div></div>
+        <div class="rv surface-violet" style="transition-delay:.22s;padding:9px 11px;border-radius:var(--r-md);"><div class="t-label t-violet" style="margin-bottom:2px;">Institution league</div><div class="t-h3" style="font-size:11px;">All users on same campus</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);margin-top:2px;">Institution #1 earns a trophy</div></div>
+        <div class="rv surface-amber" style="transition-delay:.26s;padding:9px 11px;border-radius:var(--r-md);"><div class="t-label t-amber" style="margin-bottom:2px;">National league</div><div class="t-h3 t-amber" style="font-size:11px;">Top XP earners, all Nigeria</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);margin-top:2px;">Weekly #1 = Scholar of the Week</div></div>
+      </div>
+
+      <!-- Tier ladder -->
+      <div class="rv surface" style="transition-delay:.30s;padding:11px 13px;">
+        <div class="t-label" style="margin-bottom:7px;">Tier progression (within each league)</div>
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <div class="tier-row"><div class="tier-pip" style="background:#1a1a1a;border:1px solid #444;color:#888;">Fe</div><div class="t-sm" style="flex:1;font-size:11px;">Iron</div><div class="prog-track" style="flex:1;"><div class="prog-fill" style="--w:10%;background:linear-gradient(90deg,#444,#666);box-shadow:none;"></div></div></div>
+          <div class="tier-row"><div class="tier-pip" style="background:var(--amber-surface);border:1px solid var(--amber-border);color:var(--t-amber);">Go</div><div class="t-sm t-amber" style="flex:1;font-size:11px;">Gold</div><div class="prog-track" style="flex:1;"><div class="prog-fill" style="--w:55%;"></div></div></div>
+          <div class="tier-row"><div class="tier-pip" style="background:var(--sage-surface);border:1px solid var(--sage-border);color:var(--t-sage);">Pl</div><div class="t-sm t-sage" style="flex:1;font-size:11px;">Platinum</div><div class="prog-track" style="flex:1;"><div class="prog-fill prog-fill-sage" style="--w:74%;"></div></div></div>
+          <div class="tier-row"><div class="tier-pip legendary-anim" style="background:var(--violet-surface);border:1px solid var(--violet-border);color:var(--t-violet);">Di</div><div class="t-sm t-violet" style="flex:1;font-size:11px;">Diamond</div><div class="prog-track" style="flex:1;"><div class="prog-fill prog-fill-violet" style="--w:92%;"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live leaderboard mock -->
+    <div>
+      <div class="rv" style="transition-delay:.18s;margin-bottom:7px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div class="t-label">MTH101 &middot; Gold tier &middot; Live</div>
+          <div style="font-family:'DM Mono',monospace;font-size:13px;color:var(--t-amber);animation:timerBlink 1s ease-in-out infinite;" id="ltimer">02:47:33</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div class="lb-row promo"><span class="lb-rank t-sage">1</span><div class="lb-av">&#129409;</div><span class="lb-name t-sage">Chukwuemeka A.</span><span class="lb-xp t-sage">2,840 XP</span><span class="lb-delta up">+312</span></div>
+          <div class="lb-row promo"><span class="lb-rank t-sage">2</span><div class="lb-av">&#9889;</div><span class="lb-name t-sage">Fatima O.</span><span class="lb-xp t-sage">2,410 XP</span><span class="lb-delta up">+198</span></div>
+          <div class="lb-row"><span class="lb-rank">4</span><div class="lb-av">&#128218;</div><span class="lb-name">Ngozi E.</span><span class="lb-xp">1,780 XP</span><span class="lb-delta up">+44</span></div>
+          <div class="lb-row me"><span class="lb-rank t-violet">6</span><div class="lb-av" style="border-color:var(--violet-border);">&#127919;</div><span class="lb-name t-violet">You &middot; pinned</span><span class="lb-xp t-violet">1,240 XP</span><span class="lb-delta up">+156</span></div>
+          <div class="lb-row demote"><span class="lb-rank t-ember">8</span><div class="lb-av">&#128552;</div><span class="lb-name t-ember">Amaka I.</span><span class="lb-xp t-ember">890 XP</span><span class="lb-delta dn">&minus;33</span></div>
+          <div class="lb-row demote"><span class="lb-rank t-ember">9</span><div class="lb-av">&#128201;</div><span class="lb-name t-ember">Emeka N.</span><span class="lb-xp t-ember">720 XP</span><span class="lb-delta dn">&minus;61</span></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:4px;"><div style="width:7px;height:7px;border-radius:2px;background:rgba(30,122,92,.4);"></div><span class="t-label" style="font-size:9px;">Promotion &rarr; Platinum</span></div>
+          <div style="display:flex;align-items:center;gap:4px;"><div style="width:7px;height:7px;border-radius:2px;background:rgba(201,64,64,.3);"></div><span class="t-label" style="font-size:9px;">Demotion &rarr; Silver</span></div>
+        </div>
+      </div>
+      <div class="rv sticky-note" style="transition-delay:.44s;">
+        <div class="t-handwrite">&ldquo;You&rsquo;re in the demotion zone. Three positions from safety.&rdquo;</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S5 · RETENTION — DELAYED GRATIFICATION
+══════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="rv eyebrow">Feature 3 of 6</div>
+  <h2 class="rv t-h1" style="transition-delay:.06s;margin-bottom:4px;">Solving delayed gratification</h2>
+  <p class="rv t-sm" style="transition-delay:.10s;color:var(--t-soft);margin-bottom:14px;">Why students stick with AcePadi when copycats emerge — the retention loops are <em>architectural</em>, not cosmetic.</p>
+
+  <div class="g2" style="gap:10px;margin-bottom:10px;">
+    <div class="rv surface" style="transition-delay:.14s;padding:13px;">
+      <div style="display:flex;gap:9px;align-items:flex-start;">
+        <div class="feat-icon feat-icon-amber">&#128293;</div>
+        <div>
+          <div class="t-h3 t-amber" style="margin-bottom:3px;">Daily streak + freeze mechanic</div>
+          <div class="t-sm" style="margin-bottom:8px;font-size:11px;">Streak freeze (8&#9672;) creates <em>loss aversion</em> — you spend earned Runes to protect what you&rsquo;ve built. Recover mechanic (15&#9672;) exists 12h after breaking. <strong style="color:var(--t-amber);">Copycats auto-reset streaks. AcePadi makes you pay to save yours.</strong></div>
+          <div style="display:flex;gap:3px;flex-wrap:wrap;" id="streak-dots"></div>
+        </div>
+      </div>
+    </div>
+    <div class="rv surface" style="transition-delay:.20s;padding:13px;">
+      <div style="display:flex;gap:9px;align-items:flex-start;">
+        <div class="feat-icon feat-icon-violet">&#128197;</div>
+        <div>
+          <div class="t-h3 t-violet" style="margin-bottom:3px;">Weekly study target</div>
+          <div class="t-sm" style="margin-bottom:8px;font-size:11px;">Self-set goals with external consequences. Miss 4 consecutive weeks &rarr; lose +300 XP +50&#9672; milestone bonus. <em>Identity investment beats external pressure every time.</em></div>
+          <div class="prog-track"><div class="prog-fill prog-fill-violet" style="--w:68%;"></div></div>
+          <div class="t-label t-violet" style="margin-top:4px;">4 of 6 topics this week</div>
+        </div>
+      </div>
+    </div>
+    <div class="rv surface" style="transition-delay:.26s;padding:13px;">
+      <div style="display:flex;gap:9px;align-items:flex-start;">
+        <div class="feat-icon feat-icon-sage">&#128202;</div>
+        <div>
+          <div class="t-h3 t-sage" style="margin-bottom:3px;">GPA prediction mode</div>
+          <div class="t-sm" style="margin-bottom:8px;font-size:11px;">Completion rate &times; topic difficulty weighting &rarr; estimated GPA, updated weekly. A motivational heuristic that makes academic identity <em>salient every day, not just at results time.</em></div>
+          <div class="surface-sage" style="padding:6px 10px;border-radius:8px;display:inline-block;"><div class="t-sm t-sage" style="font-size:11px;">Estimated GPA: <strong>3.6</strong> &middot; at current pace</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="rv surface-amber" style="transition-delay:.32s;padding:13px;border-radius:var(--r-lg);">
+      <div style="display:flex;gap:9px;align-items:flex-start;">
+        <div class="feat-icon feat-icon-amber">&#9889;</div>
+        <div>
+          <div class="t-h3 t-amber" style="margin-bottom:3px;">Exam Sprint Mode</div>
+          <div class="t-sm" style="margin-bottom:8px;font-size:11px;color:var(--t-body);">Activates 3 weeks before exam. 1.5&times; XP on that course only. Daily nudges escalate. Clash auto-suggestions appear. <em>Creates a 16-week semester arc of sustained engagement.</em></div>
+          <span class="badge badge-amber" style="font-size:9px;">MTH301 &middot; 18 days &middot; 1.5&times; XP active</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rv surface-violet" style="transition-delay:.40s;padding:11px 14px;border-radius:var(--r-lg);">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div>
+        <div class="t-h3 t-violet" style="margin-bottom:3px;">&#127942; 15 achievements — manual claim only</div>
+        <div class="t-sm" style="color:var(--t-body);font-size:11px;">Badges require intent to claim. The &ldquo;Claim&rdquo; button is AcePadi&rsquo;s highest-value micro-interaction — a deliberate dopamine moment that auto-crediting destroys. <strong style="color:var(--t-violet);">Every copycat will auto-award badges. AcePadi won&rsquo;t — because the moment requires intent.</strong></div>
+      </div>
+      <div style="flex-shrink:0;display:flex;gap:5px;">
+        <div class="legendary-anim" style="width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--violet-surface-hi),var(--violet-surface));border:1px solid var(--violet-border);display:flex;align-items:center;justify-content:center;font-size:17px;">&#10022;</div>
+        <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--amber-surface-hi),var(--amber-surface));border:1px solid var(--amber-border);display:flex;align-items:center;justify-content:center;font-size:17px;">&#128293;</div>
+        <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--s-inset-base),var(--s-inset-shadow));border:1px solid var(--s-inset-border);display:flex;align-items:center;justify-content:center;font-size:17px;filter:grayscale(1);opacity:.35;">&#127885;</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S6 · STUDIO — CONTENT BOTTLENECK
+══════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="rv eyebrow">Feature 4 of 6</div>
+  <h2 class="rv t-h1" style="transition-delay:.06s;margin-bottom:4px;">Studio — solving the content bottleneck</h2>
+  <p class="rv t-sm" style="transition-delay:.10s;color:var(--t-soft);margin-bottom:14px;">Without Studio, AcePadi&rsquo;s content scale is gated by what the editorial team can produce. With Studio, every student is a creator — and every Scroll spend is revenue.</p>
+
+  <!-- Animated flow -->
+  <div class="rv surface" style="transition-delay:.16s;padding:14px;margin-bottom:10px;">
+    <div class="t-label" style="margin-bottom:12px;">The Scroll processing flow</div>
+    <div style="display:flex;align-items:stretch;gap:4px;flex-wrap:wrap;" id="flow-wrap">
+      <div class="fstep surface-inset"><div style="font-size:17px;margin-bottom:5px;">&#128196;</div><div class="t-label t-amber" style="margin-bottom:3px;">Upload</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);">Paste notes or upload PDF &le;150pp</div></div>
+      <div class="farrow">&#8594;</div>
+      <div class="fstep surface-inset"><div style="font-size:17px;margin-bottom:5px;">&#128220;</div><div class="t-label t-amber" style="margin-bottom:3px;">Spend Scroll</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);">1&ndash;4 Scrolls based on length</div></div>
+      <div class="farrow">&#8594;</div>
+      <div class="fstep surface-inset"><div style="font-size:17px;margin-bottom:5px;">&#9881;&#65039;</div><div class="t-label" style="margin-bottom:3px;color:var(--t-violet);">AI processes</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);">Extracts concepts, generates MCQ + flashcards</div></div>
+      <div class="farrow">&#8594;</div>
+      <div class="fstep surface-inset"><div style="font-size:17px;margin-bottom:5px;">&#9989;</div><div class="t-label t-sage" style="margin-bottom:3px;">Pack ready</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);">20 MCQ &middot; 12 flashcards &middot; summary &middot; key terms</div></div>
+      <div class="farrow">&#8594;</div>
+      <div class="fstep surface-sage"><div style="font-size:17px;margin-bottom:5px;">&#127760;</div><div class="t-label t-sage" style="margin-bottom:3px;">Go public</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);">Upvoted packs earn XP + Runes for creator</div></div>
+    </div>
+    <!-- Processing bar -->
+    <div style="margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><div class="t-label" id="plabel">Waiting to process...</div><div class="t-label t-amber" id="ppct">0%</div></div>
+      <div class="prog-track"><div class="prog-fill" id="pbar" style="--w:0%;width:0%;transition:width .08s linear;"></div></div>
+    </div>
+  </div>
+
+  <div class="g2" style="gap:10px;">
+    <div class="rv surface-amber" style="transition-delay:.36s;padding:12px 13px;border-radius:var(--r-lg);">
+      <div class="t-h3 t-amber" style="margin-bottom:3px;">Pioneer mode</div>
+      <div class="t-sm" style="color:var(--t-body);font-size:11px;">Students at institutions not yet on AcePadi become content co-creators — requesting courses, uploading materials, seeding the platform. A churn risk converted into a <em>content growth engine.</em> The bottleneck becomes a flywheel.</div>
+    </div>
+    <div class="rv surface-violet" style="transition-delay:.44s;padding:12px 13px;border-radius:var(--r-lg);">
+      <div class="t-h3 t-violet" style="margin-bottom:3px;">Admin adoption pipeline</div>
+      <div class="t-sm" style="color:var(--t-body);font-size:11px;">Public Studio packs with 50+ upvotes are flagged for system namespace migration with full creator credit. Editorial team reviews and promotes. <em>Community content becomes official content — quality compounds over time.</em></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S7 · SOCIAL MECHANICS
+══════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="rv eyebrow">Feature 5 of 6</div>
+  <h2 class="rv t-h1" style="transition-delay:.06s;margin-bottom:4px;">How AcePadi spreads between students</h2>
+  <p class="rv t-sm" style="transition-delay:.10s;color:var(--t-soft);margin-bottom:14px;">Every social mechanic is designed to make sharing feel natural — and often financially motivated.</p>
+
+  <div class="g2" style="gap:10px;margin-bottom:10px;">
+    <!-- Clash -->
+    <div class="rv surface" style="transition-delay:.14s;padding:13px;">
+      <div style="display:flex;gap:9px;align-items:flex-start;">
+        <div class="feat-icon feat-icon-amber">&#9876;&#65039;</div>
+        <div>
+          <div class="t-h3 t-amber" style="margin-bottom:3px;">Clash sessions</div>
+          <div class="t-sm" style="margin-bottom:8px;font-size:11px;">Synchronous quiz battles with time-weighted scoring. The post-session 9:16 results card is shareable directly to WhatsApp Stories — the dominant social format in Nigerian universities.</div>
+          <div style="display:flex;gap:7px;align-items:center;padding:8px;background:linear-gradient(148deg,var(--s-inset-base),var(--s-inset-shadow));border:1px solid var(--s-inset-border);border-radius:9px;">
+            <div style="flex:1;"><div class="t-label" style="margin-bottom:2px;">Your result &middot; MTH101</div><div class="t-num t-amber" style="font-size:17px;">#2 of 14</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);">86% accuracy &middot; +80 XP +15&#9672;</div></div>
+            <div style="padding:6px 10px;border-radius:7px;border:1px solid var(--s-raised-border);background:linear-gradient(145deg,var(--s-raised-highlight),var(--s-raised-shadow));font-family:'Nunito',sans-serif;font-weight:700;font-size:10px;color:var(--t-h);cursor:pointer;flex-shrink:0;">Share &#8599;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Referral -->
+    <div class="rv surface-amber" style="transition-delay:.20s;padding:13px;border-radius:var(--r-lg);">
+      <div style="display:flex;gap:9px;align-items:flex-start;">
+        <div class="feat-icon feat-icon-amber">&#8358;</div>
+        <div>
+          <div class="t-h3 t-amber" style="margin-bottom:3px;">Referral earnings dashboard</div>
+          <div class="t-sm" style="margin-bottom:8px;font-size:11px;color:var(--t-body);">The referral hub looks like a <em>side income dashboard</em> — because that&rsquo;s exactly what it is. Three visible states per referral: Clicked &rarr; Signed Up &rarr; Paid.</div>
+          <div style="display:flex;gap:5px;flex-direction:column;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(0,0,0,.2);border-radius:7px;"><span class="t-label" style="font-size:9px;">adaeze_o referred</span><span class="badge badge-sage" style="font-size:9px;">Paid &middot; &#8358;2,100</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(0,0,0,.2);border-radius:7px;"><span class="t-label" style="font-size:9px;">tunde_b referred</span><span class="badge badge-amber" style="font-size:9px;">Signed up</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Downloadable resources -->
+    <div class="rv surface" style="transition-delay:.26s;padding:13px;">
+      <div style="display:flex;gap:9px;align-items:flex-start;">
+        <div class="feat-icon feat-icon-sage">&#128229;</div>
+        <div>
+          <div class="t-h3 t-sage" style="margin-bottom:3px;">Downloadable exam resources</div>
+          <div class="t-sm" style="margin-bottom:8px;font-size:11px;">During exam season, AcePadi becomes <em>essential</em>. Verified cheat sheets, solved past questions, and peer-created summaries become a magnet that pulls in non-users at the highest-intent moment.</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <span class="badge badge-sage" style="font-size:9px;">&#128196; MTH101 Past Q&rsquo;s 2023</span>
+            <span class="badge badge-sage" style="font-size:9px;">&#128196; CHM102 Cheatsheet</span>
+            <span class="badge badge-sage" style="font-size:9px;">&#128196; PHY201 Summary</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ambassadors -->
+    <div class="rv surface-violet" style="transition-delay:.32s;padding:13px;border-radius:var(--r-lg);">
+      <div style="display:flex;gap:9px;align-items:flex-start;">
+        <div class="feat-icon feat-icon-violet">&#127894;&#65039;</div>
+        <div>
+          <div class="t-h3 t-violet" style="margin-bottom:3px;">Seeded student ambassadors</div>
+          <div class="t-sm" style="margin-bottom:8px;font-size:11px;color:var(--t-body);">At each target institution, 3&ndash;5 students are onboarded before launch with starter Rune &amp; Scroll balances. They seed the leaderboard with real names — so leagues look active and competitive from day one, not empty.</div>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <div class="lb-av" style="width:22px;height:22px;font-size:11px;">&#129409;</div>
+            <div class="lb-av" style="width:22px;height:22px;font-size:11px;">&#127919;</div>
+            <div class="lb-av" style="width:22px;height:22px;font-size:11px;">&#9889;</div>
+            <div class="t-label t-violet" style="margin-left:3px;font-size:9px;">UI Ibadan &middot; 5 ambassadors seeded</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forum -->
+  <div class="rv surface" style="transition-delay:.42s;padding:10px 13px;border-radius:var(--r-md);">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <div style="font-size:18px;">&#128172;</div>
+      <div style="flex:1;min-width:140px;"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">Scholar Forum — free plan included</div><div class="t-sm" style="color:var(--t-soft);font-size:11px;">Unrestricted forum access for all users. Free users experience community value before upgrading. Forum is a growth lever, not a paywall — students evangelize the product because they already use it.</div></div>
+      <span class="badge badge-sage" style="flex-shrink:0;">Free plan included</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S8 · PROGRESSION + BYPASS
+══════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="rv eyebrow">Feature 6 of 6</div>
+  <h2 class="rv t-h1" style="transition-delay:.06s;margin-bottom:4px;">Progression architecture &amp; bypass protocol</h2>
+  <p class="rv t-sm" style="transition-delay:.10s;color:var(--t-soft);margin-bottom:14px;">Sequential locks create depth and monetisation pressure. Every lock is a soft paywall with dignity — friction that converts.</p>
+
+  <div class="g2" style="gap:12px;align-items:start;margin-bottom:10px;">
+    <div>
+      <div class="rv surface" style="transition-delay:.14s;padding:14px;margin-bottom:9px;">
+        <div class="t-label" style="margin-bottom:10px;">Course map — progression states</div>
+        <div style="display:flex;gap:14px;justify-content:center;">
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div class="cnode done">&#10003;</div>
+            <div class="nline done" style="height:18px;"></div>
+            <div class="cnode done">&#10003;</div>
+            <div class="nline done" style="height:18px;"></div>
+            <div class="cnode active">3</div>
+            <div class="nline" style="height:18px;"></div>
+            <div class="cnode locked">&#128274;</div>
+            <div class="nline" style="height:18px;"></div>
+            <div class="cnode locked">&#128274;</div>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:space-around;padding:5px 0;gap:0;">
+            <div class="t-sm t-sage" style="font-size:11px;">Introduction &middot; complete &#10003;</div>
+            <div class="t-sm t-sage" style="font-size:11px;">Sequences &middot; complete &#10003;</div>
+            <div class="t-sm" style="font-size:11px;color:var(--t-h);">Limits &middot; active now</div>
+            <div style="display:flex;gap:5px;align-items:center;"><div class="t-sm t-dim" style="font-size:11px;">Convergence</div><span class="badge badge-amber" style="font-size:8px;padding:2px 5px;">40&#9672; bypass</span></div>
+            <div class="t-sm t-dim" style="font-size:11px;">Applications &middot; locked</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="rv surface" style="transition-delay:.18s;padding:10px 12px;border-left:2px solid var(--amber-border);border-radius:0 var(--r-md) var(--r-md) 0;">
+          <div class="t-label t-amber" style="margin-bottom:2px;">Rule 1 — Sequential module lock</div>
+          <div class="t-sm" style="font-size:11px;">Module N+1 disabled until Module N is 100% complete or bypassed. Bypass counts for unlock — no XP awarded retroactively.</div>
+        </div>
+        <div class="rv surface" style="transition-delay:.24s;padding:10px 12px;border-left:2px solid var(--amber-border);border-radius:0 var(--r-md) var(--r-md) 0;">
+          <div class="t-label t-amber" style="margin-bottom:2px;">Rule 2 — Module bypass (40&#9672;)</div>
+          <div class="t-sm" style="font-size:11px;">Lands student on Topic 1 of bypassed module. Internal topics remain sequential. Non-refundable. <em>Free plan users cannot bypass.</em></div>
+        </div>
+        <div class="rv surface" style="transition-delay:.30s;padding:10px 12px;border-left:2px solid var(--violet-border);border-radius:0 var(--r-md) var(--r-md) 0;">
+          <div class="t-label t-violet" style="margin-bottom:2px;">Rule 3 — Topic bypass (15&#9672;)</div>
+          <div class="t-sm" style="font-size:11px;">Single topic unlocked — no chain effect. Marked &ldquo;bypassed&rdquo; not &ldquo;complete&rdquo;. Does not award Perfect Quiz XP bonus.</div>
+        </div>
+        <div class="rv surface" style="transition-delay:.36s;padding:10px 12px;border-left:2px solid var(--sage-border);border-radius:0 var(--r-md) var(--r-md) 0;">
+          <div class="t-label t-sage" style="margin-bottom:2px;">Rule 4 — Free plan gate</div>
+          <div class="t-sm" style="font-size:11px;">Free plan = one course only. Rune bypass blocked on paywalled courses. Course switchable once per 30 days — resets progress. Every lock is the conversion moment.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rv surface-amber" style="transition-delay:.46s;padding:10px 14px;border-radius:var(--r-md);">
+    <div class="t-h3 t-amber" style="margin-bottom:2px;">The conversion moment</div>
+    <div class="t-sm" style="color:var(--t-body);font-size:11px;">Students hit a lock, calculate grind vs. bypass, and discover the Free plan can&rsquo;t bypass. That&rsquo;s not a wall — it&rsquo;s a threshold. They already have context, habit, and XP invested. <strong style="color:var(--t-amber);">The switch from free to paid happens inside the product, not from an ad.</strong></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S9 · FREEMIUM MODEL
+══════════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="rv eyebrow">Business Model</div>
+  <h2 class="rv t-h1" style="transition-delay:.06s;margin-bottom:4px;">Freemium — real value on the free tier</h2>
+  <p class="rv t-sm" style="transition-delay:.10s;color:var(--t-soft);margin-bottom:14px;">The free plan is generous by design. Students who complete a full course and engage with the forum are far more likely to convert — and far more likely to refer friends who pay.</p>
+
+  <div class="g2" style="gap:12px;margin-bottom:10px;">
+    <!-- Free -->
+    <div class="rv surface" style="transition-delay:.16s;padding:16px;">
+      <div class="t-label" style="margin-bottom:5px;">Free plan</div>
+      <div class="t-h2 t-soft" style="margin-bottom:12px;">Always free</div>
+      <div class="div-line"></div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+        <div style="display:flex;gap:8px;align-items:flex-start;"><div style="width:15px;height:15px;border-radius:50%;background:var(--sage-surface-hi);border:1px solid var(--sage-border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t-sage);flex-shrink:0;margin-top:1px;">&#10003;</div><div><div class="t-h3" style="font-size:12px;margin-bottom:1px;">One complete course — no limits</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Full module progression, topic content, quizzes</div></div></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;"><div style="width:15px;height:15px;border-radius:50%;background:var(--sage-surface-hi);border:1px solid var(--sage-border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t-sage);flex-shrink:0;margin-top:1px;">&#10003;</div><div><div class="t-h3" style="font-size:12px;margin-bottom:1px;">Scholar Forum — full read &amp; post access</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Earn XP for helpful answers, build campus reputation</div></div></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;"><div style="width:15px;height:15px;border-radius:50%;background:var(--sage-surface-hi);border:1px solid var(--sage-border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t-sage);flex-shrink:0;margin-top:1px;">&#10003;</div><div><div class="t-h3" style="font-size:12px;margin-bottom:1px;">Ace101 orientation +200 XP +50&#9672;</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Teaches the economy system while delivering value</div></div></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;"><div style="width:15px;height:15px;border-radius:50%;background:var(--sage-surface-hi);border:1px solid var(--sage-border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t-sage);flex-shrink:0;margin-top:1px;">&#10003;</div><div><div class="t-h3" style="font-size:12px;margin-bottom:1px;">Clash sessions — join &amp; earn XP</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Participate, earn +30 XP, see leaderboard</div></div></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;"><div style="width:15px;height:15px;border-radius:50%;background:var(--ember-surface-hi);border:1px solid var(--ember-border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t-ember);flex-shrink:0;margin-top:1px;">&#8212;</div><div><div class="t-h3" style="font-size:12px;color:var(--t-dim);margin-bottom:1px;">League blurred &middot; no bypass &middot; no Studio</div><div class="t-sm" style="font-size:11px;color:var(--t-dim);">Upgrade prompt visible — present, not aggressive</div></div></div>
+      </div>
+    </div>
+
+    <!-- Paid -->
+    <div class="rv surface-raised" style="transition-delay:.24s;padding:16px;" style="border-color:var(--violet-border);">
+      <div style="display:inline-block;background:linear-gradient(145deg,var(--violet-surface-hi),var(--violet-surface));border:1px solid var(--violet-border);border-radius:var(--r-pill);padding:3px 9px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--t-violet);margin-bottom:5px;">Paid plans</div>
+      <div class="t-h2 t-violet" style="margin-bottom:12px;">Scholar &middot; Scholar+</div>
+      <div class="div-line"></div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+        <div style="display:flex;gap:8px;align-items:flex-start;"><div style="width:15px;height:15px;border-radius:50%;background:var(--violet-surface-hi);border:1px solid var(--violet-border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t-violet);flex-shrink:0;margin-top:1px;">&#10003;</div><div><div class="t-h3 t-violet" style="font-size:12px;margin-bottom:1px;">All courses &middot; all leagues &middot; Scholar of the Week</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Full progression, all 4 league tiers, promotion events</div></div></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;"><div style="width:15px;height:15px;border-radius:50%;background:var(--violet-surface-hi);border:1px solid var(--violet-border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t-violet);flex-shrink:0;margin-top:1px;">&#10003;</div><div><div class="t-h3 t-violet" style="font-size:12px;margin-bottom:1px;">Studio Scrolls per semester + top-up</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">10 Scrolls (Scholar) &middot; 30 Scrolls (Scholar+) &middot; purchaseable packs</div></div></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;"><div style="width:15px;height:15px;border-radius:50%;background:var(--violet-surface-hi);border:1px solid var(--violet-border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t-violet);flex-shrink:0;margin-top:1px;">&#10003;</div><div><div class="t-h3 t-violet" style="font-size:12px;margin-bottom:1px;">Referral earnings (&#8358; real withdrawals)</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">&#8358;2,000 minimum to verified Nigerian bank account</div></div></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;"><div style="width:15px;height:15px;border-radius:50%;background:var(--violet-surface-hi);border:1px solid var(--violet-border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t-violet);flex-shrink:0;margin-top:1px;">&#10003;</div><div><div class="t-h3 t-violet" style="font-size:12px;margin-bottom:1px;">Rune bypass + GPA prediction mode</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Module bypass, XP boosts, streak recovery</div></div></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;"><div style="width:15px;height:15px;border-radius:50%;background:var(--amber-surface-hi);border:1px solid var(--amber-border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t-amber);flex-shrink:0;margin-top:1px;">&#10022;</div><div><div class="t-h3 t-amber" style="font-size:12px;margin-bottom:1px;">Campus deals — institutional licensing</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Bulk student plans via institution partnership &amp; referral bonus</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rv surface-amber" style="transition-delay:.38s;padding:10px 13px;border-radius:var(--r-md);">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><div style="font-size:16px;">&#9881;&#65039;</div><div class="t-sm" style="flex:1;color:var(--t-body);font-size:11px;">Three revenue streams: <strong class="t-amber">Semester subscriptions</strong> (recurring, semester-locked) &middot; <strong class="t-amber">Scroll top-up packs</strong> (consumption signals) &middot; <strong class="t-amber">Campus deals</strong> (institutional licensing). Referral engine drives all three through student word-of-mouth — the cheapest distribution channel in existence.</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S10 · TRACTION & ROADMAP
+══════════════════════════════════════════ -->
+<div class="slide" id="s10">
+  <div class="rv eyebrow">Traction &amp; Roadmap</div>
+  <h2 class="rv t-h1" style="transition-delay:.06s;margin-bottom:14px;">Early signal. Clear path.</h2>
+
+  <div class="g2" style="gap:12px;align-items:start;">
+    <div>
+      <!-- Launch stat -->
+      <div class="rv surface-amber glow-anim" style="transition-delay:.14s;padding:13px 15px;border-radius:var(--r-lg);margin-bottom:9px;">
+        <div class="t-label t-amber" style="margin-bottom:4px;">Soft launch signal &mdash; UI Ibadan pilot</div>
+        <div style="display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;">
+          <div class="t-display t-amber" id="ucnt" style="font-size:clamp(30px,6vw,46px);">0</div>
+          <div class="t-h3" style="color:var(--t-amber);">users in 24 hours</div>
+        </div>
+        <div class="t-sm" style="color:var(--t-body);margin-top:4px;font-size:11px;">Zero paid ads. Pure word-of-mouth across 2 departments. Students found the product before we formally invited them.</div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="rv surface" style="transition-delay:.22s;padding:13px 15px;">
+        <div class="t-label" style="margin-bottom:10px;">Build timeline</div>
+        <div style="display:flex;flex-direction:column;">
+          <div style="display:flex;gap:10px;padding-bottom:10px;border-left:1px solid var(--s-border);margin-left:4px;padding-left:10px;"><div style="width:7px;height:7px;border-radius:50%;background:var(--sage);flex-shrink:0;margin-left:-15px;margin-top:3px;"></div><div><div class="t-label t-sage" style="margin-bottom:1px;">Jan 2026</div><div class="t-h3" style="font-size:12px;margin-bottom:1px;">System Blueprint v2.0</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);">18 page contracts, economy balance sheet, retention loop architecture</div></div></div>
+          <div style="display:flex;gap:10px;padding-bottom:10px;border-left:1px solid var(--s-border);margin-left:4px;padding-left:10px;"><div style="width:7px;height:7px;border-radius:50%;background:var(--sage);flex-shrink:0;margin-left:-15px;margin-top:3px;"></div><div><div class="t-label t-sage" style="margin-bottom:1px;">Feb 2026</div><div class="t-h3" style="font-size:12px;margin-bottom:1px;">Design system locked</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);">Visual identity, component library, motion tokens</div></div></div>
+          <div style="display:flex;gap:10px;padding-bottom:10px;border-left:1px dashed var(--amber-border);margin-left:4px;padding-left:10px;"><div style="width:7px;height:7px;border-radius:50%;background:var(--amber);flex-shrink:0;margin-left:-15px;margin-top:3px;box-shadow:0 0 8px rgba(232,168,68,.7);"></div><div><div class="t-label t-amber" style="margin-bottom:1px;">Now — Mar 2026</div><div class="t-h3 t-amber" style="font-size:12px;margin-bottom:1px;">Active build &middot; V1</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);">Auth, economy engine, course map, Studio integration</div></div></div>
+          <div style="display:flex;gap:10px;border-left:1px dashed var(--s-inset-border);margin-left:4px;padding-left:10px;opacity:.45;"><div style="width:7px;height:7px;border-radius:50%;background:var(--t-dim);flex-shrink:0;margin-left:-15px;margin-top:3px;"></div><div><div class="t-label" style="margin-bottom:1px;">Q2 2026</div><div class="t-h3" style="font-size:12px;margin-bottom:1px;">V1 Launch &middot; UI Ibadan pilot</div><div class="t-sm" style="font-size:10px;color:var(--t-soft);">500 pioneer users &middot; 3 faculties &middot; Semester 1</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="rv surface" style="transition-delay:.26s;padding:13px 15px;margin-bottom:9px;">
+        <div class="t-label t-amber" style="margin-bottom:8px;">Q3 2026 targets — 3 months post-launch</div>
+        <div class="g2" style="gap:8px;">
+          <div style="text-align:center;padding:9px;background:var(--s-inset-base);border:1px solid var(--s-inset-border);border-radius:10px;"><div class="t-num t-amber" style="font-size:clamp(16px,3vw,24px);" data-anim="500">0</div><div class="t-label" style="margin-top:2px;">active students</div></div>
+          <div style="text-align:center;padding:9px;background:var(--s-inset-base);border:1px solid var(--s-inset-border);border-radius:10px;"><div class="t-num t-sage" style="font-size:clamp(16px,3vw,24px);">3</div><div class="t-label" style="margin-top:2px;">institutions</div></div>
+          <div style="text-align:center;padding:9px;background:var(--s-inset-base);border:1px solid var(--s-inset-border);border-radius:10px;"><div class="t-num t-violet" style="font-size:clamp(16px,3vw,24px);">30%</div><div class="t-label" style="margin-top:2px;">free &rarr; paid</div></div>
+          <div style="text-align:center;padding:9px;background:var(--s-inset-base);border:1px solid var(--s-inset-border);border-radius:10px;"><div class="t-num t-amber" style="font-size:clamp(16px,3vw,24px);">&#8358;1M</div><div class="t-label" style="margin-top:2px;">GMV target</div></div>
+        </div>
+      </div>
+
+      <div class="rv surface-violet" style="transition-delay:.36s;padding:12px 13px;border-radius:var(--r-lg);">
+        <div class="t-label t-violet" style="margin-bottom:6px;">Q4 2026 — V2 scope</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;gap:7px;align-items:center;"><span class="t-violet" style="font-size:12px;">&#8594;</span><div class="t-sm" style="font-size:11px;">Discovery Engine — buyer-side browsing of public study packs</div></div>
+          <div style="display:flex;gap:7px;align-items:center;"><span class="t-violet" style="font-size:12px;">&#8594;</span><div class="t-sm" style="font-size:11px;">Spotlight tiers — paid visibility for creator content</div></div>
+          <div style="display:flex;gap:7px;align-items:center;"><span class="t-violet" style="font-size:12px;">&#8594;</span><div class="t-sm" style="font-size:11px;">Multi-institution league finals — national competition events</div></div>
+          <div style="display:flex;gap:7px;align-items:center;"><span class="t-violet" style="font-size:12px;">&#8594;</span><div class="t-sm" style="font-size:11px;">Expansion: 5 institutions &middot; 1,000+ paying students</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S11 · PMF SUMMARY
+══════════════════════════════════════════ -->
+<div class="slide" id="s11">
+  <div class="rv eyebrow">Product-Market Fit</div>
+  <h2 class="rv t-h1" style="transition-delay:.06s;margin-bottom:4px;">Why AcePadi is a business, not a tool</h2>
+  <p class="rv t-sm" style="transition-delay:.10s;color:var(--t-soft);margin-bottom:14px;">PMF signals, profitability path, and defensibility — in one summary.</p>
+
+  <div class="g3" style="margin-bottom:10px;gap:8px;">
+    <div class="rv surface" style="transition-delay:.14s;padding:12px;"><div style="font-size:18px;margin-bottom:7px;">&#128204;</div><div class="t-h3 t-amber" style="margin-bottom:3px;">Demand is proven</div><div class="t-sm" style="color:var(--t-soft);font-size:11px;">90+ users in 24h — no ads, no press. Students sought out the platform before launch. The problem is real and felt daily across 1.8M university students.</div></div>
+    <div class="rv surface" style="transition-delay:.19s;padding:12px;"><div style="font-size:18px;margin-bottom:7px;">&#128176;</div><div class="t-h3 t-violet" style="margin-bottom:3px;">Three-sided revenue</div><div class="t-sm" style="color:var(--t-soft);font-size:11px;">Subscriptions (recurring) + Scroll packs (consumption) + Campus deals (institutional). All three scale with student count — no single point of revenue dependency.</div></div>
+    <div class="rv surface" style="transition-delay:.24s;padding:12px;"><div style="font-size:18px;margin-bottom:7px;">&#128274;</div><div class="t-h3 t-sage" style="margin-bottom:3px;">Copycat-resistant</div><div class="t-sm" style="color:var(--t-soft);font-size:11px;">Bypass protocol, manual claim achievements, and seeded leaderboard effects create network depth that deepens with institution count. Empty leagues kill copycats.</div></div>
+    <div class="rv surface" style="transition-delay:.29s;padding:12px;"><div style="font-size:18px;margin-bottom:7px;">&#127807;</div><div class="t-h3 t-amber" style="margin-bottom:3px;">CAC &rarr; &#8358;0 at scale</div><div class="t-sm" style="color:var(--t-soft);font-size:11px;">Referral earnings turn every paying student into a commission salesperson. As the student base grows, acquisition cost approaches zero — the system sells itself.</div></div>
+    <div class="rv surface" style="transition-delay:.34s;padding:12px;"><div style="font-size:18px;margin-bottom:7px;">&#128208;</div><div class="t-h3 t-violet" style="margin-bottom:3px;">System depth as moat</div><div class="t-sm" style="color:var(--t-soft);font-size:11px;">AcePadi is an economy, not a feature set. Rebuilding the XP/Rune/Scroll interplay, bypass protocol, league tier math, and retention loop architecture takes 12&ndash;18 months minimum.</div></div>
+    <div class="rv surface" style="transition-delay:.39s;padding:12px;"><div style="font-size:18px;margin-bottom:7px;">&#127475;&#127468;</div><div class="t-h3 t-sage" style="margin-bottom:3px;">Greenfield market</div><div class="t-sm" style="color:var(--t-soft);font-size:11px;">1.8M+ university students. Near-universal mobile penetration. &#8358;0 gamified academic competition. The market is not crowded — it is empty. First-mover advantage is compounding.</div></div>
+  </div>
+
+  <div class="rv surface-raised" style="transition-delay:.48s;padding:16px 18px;border-radius:var(--r-xl);text-align:center;">
+    <div class="t-label" style="margin-bottom:7px;">Let&rsquo;s build this together</div>
+    <div class="t-h2 shimmer-text" style="margin-bottom:6px;font-size:clamp(14px,2.5vw,19px);">AcePadi &middot; Pre-seed &middot; 2026</div>
+    <div class="t-sm" style="color:var(--t-soft);margin-bottom:11px;font-size:11px;">Full blueprint &middot; Design system v1.0 &middot; 18 page contracts &middot; All available on request.</div>
+    <div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;">
+      <span class="badge badge-amber">hello@acepadi.com</span>
+      <span class="badge badge-neutral">Blueprint available</span>
+      <span class="badge badge-violet">System docs</span>
+      <span class="badge badge-sage">90+ day-1 users</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- end stage -->
+<div id="dots"></div>
+
+<script>
+const N=11;let cur=1,lti,pfi,flowDone=false,statsDone=false,tractionDone=false;
+
+/* DOTS */
+function buildDots(){const c=document.getElementById('dots');for(let i=1;i<=N;i++){const d=document.createElement('div');d.className='dot'+(i===1?' active':'');d.onclick=()=>goTo(i);c.appendChild(d);}}
+
+/* NAVIGATION */
+function goTo(n){
+  if(n<1||n>N)return;
+  document.getElementById('s'+cur)?.classList.remove('active');
+  document.getElementById('s'+n)?.classList.add('active');
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i+1===n));
+  document.getElementById('ind').textContent=String(n).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+  document.getElementById('prog').style.width=(n/N*100)+'%';
+  document.getElementById('prev').disabled=n===1;
+  document.getElementById('nxt').disabled=n===N;
+  cur=n;
+  setTimeout(()=>animSlide(n),55);
+}
+function nxt(){goTo(cur+1);}
+function prev(){goTo(cur-1);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')nxt();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')prev();
+});
+
+/* SWIPE */
+let tx=0,ty=0;
+const stg=document.getElementById('stage');
+stg.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+stg.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>38){dx<0?nxt():prev();}},{passive:true});
+
+/* ANIMATE SLIDE */
+function animSlide(n){
+  const sl=document.getElementById('s'+n);
+  if(!sl)return;
+  // stagger reveals
+  sl.querySelectorAll('.rv,.rvl,.rvr,.rvs').forEach((el,i)=>{
+    const base=parseFloat(el.style.transitionDelay||0);
+    setTimeout(()=>el.classList.add('in'),base*1000+i*22);
+  });
+  // trigger progress bars
+  sl.querySelectorAll('.prog-fill').forEach(el=>{
+    const w=el.style.getPropertyValue('--w');
+    if(w&&w!=='0%')setTimeout(()=>{el.style.width=w;},350);
+  });
+  // slide-specific
+  if(n===2&&!statsDone){statsDone=true;animStats();}
+  if(n===3)xpRain();
+  if(n===4)leagueTimer();
+  if(n===5)buildStreakDots();
+  if(n===6)studioFlow();
+  if(n===10&&!tractionDone){tractionDone=true;tractionAnim();}
+}
+
+/* INIT S1 */
+function initFirst(){
+  document.getElementById('s1').querySelectorAll('.rv,.rvl,.rvr').forEach((el,i)=>{
+    setTimeout(()=>el.classList.add('in'),i*75+120);
+  });
+}
+
+/* COUNT UP */
+function countTo(el,target,suffix,dur){
+  const s=performance.now();
+  const fmt=v=>{
+    if(target>=1000000)return Math.round(v/1000)+'K+';
+    if(target===67)return Math.round(v)+'%';
+    return Math.round(v)+(suffix||'');
+  };
+  function step(ts){const p=Math.min((ts-s)/dur,1),e=1-Math.pow(1-p,3);el.textContent=fmt(e*target);if(p<1)requestAnimationFrame(step);else el.textContent=fmt(target);}
+  requestAnimationFrame(step);
+}
+
+function animStats(){
+  const a=document.getElementById('stat1'),b=document.getElementById('stat2');
+  if(a)countTo(a,1800000,'',1800);
+  if(b)countTo(b,67,'',1200);
+}
+
+/* XP RAIN (S3) */
+function xpRain(){
+  const c=document.getElementById('xp-ctr');
+  if(!c)return;
+  const toks=['+80 XP','+40 XP','+5&#9672;','+200 XP','+8&#9672;','+120 XP','+25&#9672;','+15&#9672;'];
+  let n=0;
+  const r=setInterval(()=>{
+    if(n>22){clearInterval(r);return;}
+    const el=document.createElement('div');
+    el.className='xp-part';
+    el.innerHTML=toks[n%toks.length];
+    el.style.left=(10+Math.random()*78)+'%';
+    el.style.top=(10+Math.random()*65)+'%';
+    el.style.fontSize=(11+Math.random()*8)+'px';
+    el.style.animationDelay=(Math.random()*.25)+'s';
+    c.appendChild(el);
+    setTimeout(()=>el.remove(),1500);
+    n++;
+  },140);
+}
+
+/* LEAGUE TIMER */
+function leagueTimer(){
+  if(lti)clearInterval(lti);
+  let t=10053;
+  const fmt=s=>[Math.floor(s/3600),Math.floor((s%3600)/60),s%60].map(x=>String(x).padStart(2,'0')).join(':');
+  const el=document.getElementById('ltimer');
+  if(el){el.textContent=fmt(t);lti=setInterval(()=>{t=Math.max(0,t-1);el&&(el.textContent=fmt(t));},1000);}
+}
+
+/* STREAK DOTS (S5) */
+function buildStreakDots(){
+  const c=document.getElementById('streak-dots');
+  if(!c||c.children.length)return;
+  for(let i=0;i<14;i++){
+    const d=document.createElement('div');
+    const active=i<14;
+    d.style.cssText='width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:3px;transform:scale(0);transition:transform .3s;';
+    d.style.background=active?'var(--amber)':'var(--s-inset-base)';
+    d.style.border=active?'1px solid var(--amber-border)':'1px solid var(--s-inset-border)';
+    if(active)d.style.boxShadow='0 0 5px rgba(232,168,68,.5)';
+    c.appendChild(d);
+    setTimeout(()=>d.style.transform='scale(1)',i*50+180);
+  }
+}
+
+/* STUDIO FLOW (S6) */
+function studioFlow(){
+  if(flowDone)return;
+  flowDone=true;
+  const steps=document.querySelectorAll('#s6 .fstep');
+  const arrows=document.querySelectorAll('#s6 .farrow');
+  steps.forEach((s,i)=>{setTimeout(()=>s.classList.add('vis'),i*400+200);});
+  arrows.forEach((a,i)=>{setTimeout(()=>a.classList.add('vis'),(i+1)*400+50);});
+  // processing bar
+  setTimeout(()=>{
+    const bar=document.getElementById('pbar'),pct=document.getElementById('ppct'),lbl=document.getElementById('plabel');
+    if(!bar)return;
+    const stgs=['Parsing source material...','Extracting key concepts...','Generating MCQ bank (20Q)...','Building flashcard deck (12 cards)...','&#10003; Study pack complete. Ready.'];
+    let p=0,si=0;
+    pfi=setInterval(()=>{
+      p=Math.min(p+2,100);
+      bar.style.width=p+'%';
+      if(pct)pct.textContent=p+'%';
+      if(p%20===0&&si<stgs.length-1){si++;if(lbl)lbl.innerHTML=stgs[si];}
+      if(p>=100){clearInterval(pfi);if(lbl)lbl.innerHTML=stgs[4];}
+    },55);
+  },2800);
+}
+
+/* TRACTION ANIM (S10) */
+function tractionAnim(){
+  const el=document.getElementById('ucnt');
+  if(el)countTo(el,90,'+',1000);
+  document.querySelectorAll('[data-anim]').forEach(el=>{
+    const t=parseInt(el.dataset.anim);
+    if(t)setTimeout(()=>countTo(el,t,'',1200),300);
+  });
+}
+
+buildDots();
+initFirst();
+</script>
+</body>
+</html>

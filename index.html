@@ -409,6 +409,37 @@ body::before {
 .stat-block { text-align: center; padding: 20px 16px; }
 .stat-num { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: clamp(28px,5vw,40px); line-height: 1; color: var(--t-lav); }
 .stat-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--t-soft); margin-top: 6px; }
+
+/* DEMO BUTTON STYLES */
+.demo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(145deg, #2a1e48, #1a1238);
+  border: 1px solid var(--lav-border);
+  color: var(--t-lav);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 6px 16px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  margin-left: 12px;
+}
+.demo-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(145deg, #3e2a60, #2a1e48);
+  box-shadow: 0 0 12px rgba(184,169,240,.3), var(--shadow-md);
+  color: #ffffff;
+  border-color: var(--lav-light);
+}
+.demo-btn:active {
+  transform: translateY(1px);
+}
 </style>
 </head>
 <body>
@@ -587,6 +618,7 @@ body::before {
           <h3 class="t-h3" style="font-size:16px;">AcePadi</h3>
           <p class="t-sm t-soft" style="margin-top:2px;">The academic achievement OS for Nigerian university students</p>
         </div>
+        <a href="acepadi.html" class="demo-btn" onclick="event.stopPropagation();">🔍 VIEW DEMO</a>
         <span class="card-chevron">&#9660;</span>
       </div>
       <div class="card-body">
