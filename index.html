@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Axara Ecosystem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root {
+  /* ── CANVAS ── */
+  --canvas: #09090f;
+  --canvas-bloom-a: #1a1030;
+  --canvas-bloom-b: #0f0d1a;
+
+  /* ── SURFACE FAMILY (violet-grey base) ── */
+  --s-highlight: #1e1a2e;
+  --s-base: #13111f;
+  --s-shadow: #0c0a16;
+  --s-border: #2a2440;
+  --s-raised-highlight: #272040;
+  --s-raised-base: #1c1830;
+  --s-raised-shadow: #130f22;
+  --s-raised-border: #332c50;
+  --s-inset-base: #080610;
+  --s-inset-shadow: #040308;
+  --s-inset-border: #14101e;
+
+  /* ── LAVENDER (primary accent — replaces amber) ── */
+  --lav: #b8a9f0;
+  --lav-light: #d4c8ff;
+  --lav-mid: #9580d8;
+  --lav-dark: #5c478a;
+  --lav-surface: #0e0b1a;
+  --lav-surface-hi: #160f28;
+  --lav-border: #2e2050;
+  --t-lav: #cfc0ff;
+
+  /* ── GREY (secondary accent — replaces sage) ── */
+  --grey: #a0a0b8;
+  --grey-light: #c8c8d8;
+  --grey-dark: #6060780;
+  --grey-surface: #0e0e14;
+  --grey-surface-hi: #14141c;
+  --grey-border: #282830;
+  --t-grey: #c0c0d0;
+
+  /* ── EMBER (errors/warnings — unchanged) ── */
+  --ember: #e8705a;
+  --ember-surface: #160806;
+  --ember-surface-hi: #220e0a;
+  --ember-border: #3d1410;
+  --t-ember: #f08878;
+
+  /* ── TEXT ── */
+  --t-h: #f0eeff;
+  --t-body: #bab5d0;
+  --t-soft: #7a74a0;
+  --t-dim: #3d3860;
+
+  /* ── EFFECTS ── */
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.7);
+  --shadow-md: 0 4px 24px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.7);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,.7), 0 3px 10px rgba(0,0,0,.8);
+  --gloss: 0 1px 0 rgba(255,255,255,.05) inset;
+  --gloss-strong: 0 1px 0 rgba(255,255,255,.09) inset;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 18px; --r-xl: 24px; --r-pill: 100px;
+}
+
+/* ── BODY ── */
+html { scroll-behavior: smooth; }
+body {
+  background: var(--canvas);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 0% 0%, var(--canvas-bloom-a) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, #1a1020 0%, transparent 60%);
+  color: var(--t-body);
+  font-family: 'Lora', serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* linen noise */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.22' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
+}
+
+/* ── SURFACES ── */
+.surface {
+  background: linear-gradient(158deg, var(--s-highlight) 0%, var(--s-base) 45%, var(--s-shadow) 100%);
+  border: 1px solid var(--s-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md), var(--gloss);
+  position: relative; overflow: hidden;
+}
+.surface::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+.surface-raised {
+  background: linear-gradient(148deg, var(--s-raised-highlight) 0%, var(--s-raised-base) 40%, var(--s-raised-shadow) 100%);
+  border: 1px solid var(--s-raised-border); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg), var(--gloss); position: relative; overflow: hidden;
+}
+.surface-inset {
+  background: linear-gradient(175deg, var(--s-inset-base) 0%, var(--s-inset-shadow) 100%);
+  border: 1px solid var(--s-inset-border); border-radius: var(--r-md);
+  box-shadow: 0 2px 8px rgba(0,0,0,.6) inset, 0 1px 0 rgba(255,255,255,.02) inset;
+}
+.surface-lav {
+  background: linear-gradient(148deg, var(--lav-surface-hi), var(--lav-surface));
+  border: 1px solid var(--lav-border); border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm), var(--gloss);
+}
+.surface-grey {
+  background: linear-gradient(148deg, var(--grey-surface-hi), var(--grey-surface));
+  border: 1px solid var(--grey-border); border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm), var(--gloss);
+}
+
+/* ── TYPOGRAPHY ── */
+.t-display { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: clamp(32px,6vw,54px); line-height: 1.05; color: var(--t-h); letter-spacing: -.02em; }
+.t-h1 { font-family: 'Lora', serif; font-weight: 600; font-size: clamp(22px,4vw,34px); line-height: 1.2; color: var(--t-h); }
+.t-h2 { font-family: 'Lora', serif; font-weight: 600; font-size: clamp(18px,3vw,24px); line-height: 1.3; color: var(--t-h); }
+.t-h3 { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: clamp(13px,2vw,16px); line-height: 1.3; color: var(--t-h); }
+.t-body { font-family: 'Lora', serif; font-size: clamp(13px,1.8vw,15px); line-height: 1.8; color: var(--t-body); }
+.t-sm { font-family: 'Lora', serif; font-size: clamp(12px,1.5vw,13.5px); line-height: 1.7; color: var(--t-body); }
+.t-label { font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--t-soft); }
+.t-handwrite { font-family: 'Caveat', cursive; font-size: clamp(14px,2vw,17px); line-height: 1.55; color: var(--t-lav); }
+.t-mono { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--t-lav); letter-spacing: .04em; }
+.t-lav { color: var(--t-lav); }
+.t-grey { color: var(--t-grey); }
+.t-ember { color: var(--t-ember); }
+.t-soft { color: var(--t-soft); }
+.t-dim { color: var(--t-dim); }
+.t-h-col { color: var(--t-h); }
+
+/* ── BADGES ── */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--r-pill); font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .07em; box-shadow: var(--shadow-sm); }
+.badge-neutral { background: linear-gradient(145deg, var(--s-raised-highlight), var(--s-raised-shadow)); border: 1px solid var(--s-raised-border); color: var(--t-soft); }
+.badge-lav { background: linear-gradient(145deg, var(--lav-surface-hi), var(--lav-surface)); border: 1px solid var(--lav-border); color: var(--t-lav); }
+.badge-grey { background: linear-gradient(145deg, var(--grey-surface-hi), var(--grey-surface)); border: 1px solid var(--grey-border); color: var(--t-grey); }
+.badge-active { background: linear-gradient(145deg, #1e1830, #140e24); border: 1px solid var(--lav-border); color: var(--t-lav); box-shadow: 0 0 12px rgba(184,169,240,.15), var(--shadow-sm); }
+
+/* ── PROGRESS TRACK ── */
+.prog-track { height: 4px; border-radius: var(--r-pill); background: var(--s-inset-base); border: 1px solid var(--s-inset-border); box-shadow: 0 1px 3px rgba(0,0,0,.5) inset; overflow: visible; position: relative; }
+.prog-fill { height: 100%; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--lav-dark), var(--lav), var(--lav-light)); box-shadow: 0 0 8px rgba(184,169,240,.4); width: 0%; transition: width 1.4s cubic-bezier(.4,0,.2,1); }
+.prog-fill::after { content: ''; position: absolute; right: -4px; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; border-radius: 50%; background: var(--lav-light); border: 2px solid var(--s-base); box-shadow: 0 0 10px rgba(184,169,240,.7); }
+
+/* ── DIVIDER ── */
+.divl { height: 1px; background: linear-gradient(90deg, var(--lav-border), transparent); margin: 16px 0; }
+.div { height: 1px; background: linear-gradient(90deg, var(--s-border), transparent); margin: 14px 0; }
+
+/* ── KEYFRAMES ── */
+@keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-7px);} }
+@keyframes shimmer { 0%{background-position:200% center;} 100%{background-position:-200% center;} }
+@keyframes pulseRing { 0%,100%{box-shadow:0 0 0 0 rgba(184,169,240,0),var(--shadow-md);} 50%{box-shadow:0 0 0 8px rgba(184,169,240,.08),var(--shadow-md);} }
+@keyframes legendGlow { 0%,100%{box-shadow:0 0 18px rgba(184,169,240,.2),var(--shadow-lg);} 50%{box-shadow:0 0 32px rgba(184,169,240,.38),0 0 6px rgba(212,200,255,.15),var(--shadow-lg);} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(22px);} to{opacity:1;transform:translateY(0);} }
+@keyframes connDash { to{stroke-dashoffset:0;} }
+@keyframes orbitSpin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+@keyframes sparkle { 0%,100%{opacity:0;transform:scale(0);} 50%{opacity:1;transform:scale(1);} }
+
+.shimmer-text { background: linear-gradient(90deg, var(--lav-dark), var(--lav-light), var(--lav), var(--lav-dark)); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: shimmer 3.5s linear infinite; }
+.float-anim { animation: float 5s ease-in-out infinite; }
+.pulse-anim { animation: pulseRing 3s ease-in-out infinite; }
+.glow-anim { animation: legendGlow 2.5s ease-in-out infinite; }
+
+/* ── SCROLL REVEAL ── */
+.rv { opacity: 0; transform: translateY(20px); transition: opacity .55s ease, transform .55s ease; }
+.rv.in { opacity: 1; transform: translateY(0); }
+.rvl { opacity: 0; transform: translateX(-20px); transition: opacity .5s ease, transform .5s ease; }
+.rvl.in { opacity: 1; transform: translateX(0); }
+.rvr { opacity: 0; transform: translateX(20px); transition: opacity .5s ease, transform .5s ease; }
+.rvr.in { opacity: 1; transform: translateX(0); }
+.rvs { opacity: 0; transform: scale(.92); transition: opacity .45s ease, transform .45s ease; }
+.rvs.in { opacity: 1; transform: scale(1); }
+
+/* ── NAV ── */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 54px; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 clamp(16px, 4vw, 40px);
+  background: linear-gradient(180deg, rgba(9,9,15,.97), rgba(9,9,15,.85));
+  border-bottom: 1px solid var(--s-inset-border);
+  backdrop-filter: blur(14px);
+}
+.nav-logo { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 16px; color: var(--t-h); letter-spacing: -.01em; }
+.nav-logo em { color: var(--t-lav); font-style: normal; }
+.nav-links { display: flex; gap: 4px; }
+.nav-link { padding: 6px 12px; border-radius: var(--r-pill); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--t-soft); cursor: pointer; transition: all .2s; border: 1px solid transparent; text-decoration: none; }
+.nav-link:hover { color: var(--t-h); border-color: var(--s-border); background: var(--s-raised-base); }
+@media(max-width:600px){ .nav-links { display: none; } }
+
+/* ── WRAPPER ── */
+.page { position: relative; z-index: 1; padding-top: 54px; }
+.container { max-width: 960px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+
+/* ── HERO ── */
+#hero {
+  min-height: 92vh; display: flex; flex-direction: column; justify-content: center;
+  align-items: center; text-align: center;
+  padding: 80px clamp(16px, 4vw, 40px) 60px;
+}
+.hero-eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--lav-mid); margin-bottom: 14px; }
+.hero-title { margin-bottom: 18px; }
+.hero-sub { max-width: 540px; margin: 0 auto 32px; color: var(--t-soft); }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 48px; }
+
+/* ── ORBIT DIAGRAM ── */
+#orbit {
+  padding: clamp(40px, 6vw, 80px) clamp(16px, 4vw, 40px);
+  text-align: center;
+}
+.orbit-wrap { position: relative; width: 100%; max-width: 620px; margin: 0 auto; }
+.orbit-svg { width: 100%; height: auto; display: block; }
+
+/* ── SECTION HEADER ── */
+.section-header { margin-bottom: clamp(28px, 4vw, 48px); }
+.section-eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--lav-mid); margin-bottom: 8px; }
+
+/* ── PRODUCT CARDS ── */
+#products { padding: clamp(40px,6vw,80px) 0; }
+
+.product-card {
+  border-radius: var(--r-xl);
+  margin-bottom: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all .3s ease;
+  border: 1px solid var(--s-border);
+  background: linear-gradient(158deg, var(--s-highlight) 0%, var(--s-base) 45%, var(--s-shadow) 100%);
+  box-shadow: var(--shadow-md), var(--gloss);
+  position: relative;
+}
+.product-card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+.product-card.focus {
+  border-color: var(--lav-border);
+  box-shadow: 0 0 0 1px var(--lav-border), 0 0 24px rgba(184,169,240,.12), var(--shadow-lg), var(--gloss);
+}
+.product-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg), var(--gloss-strong); }
+
+.card-header {
+  padding: clamp(16px, 3vw, 24px);
+  display: flex; align-items: center; gap: 16px;
+  position: relative; z-index: 1;
+}
+.card-icon {
+  width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 24px;
+  box-shadow: var(--shadow-md), var(--gloss);
+}
+.card-icon-lav { background: linear-gradient(145deg, var(--lav-surface-hi), var(--lav-surface)); border: 1px solid var(--lav-border); }
+.card-icon-grey { background: linear-gradient(145deg, var(--grey-surface-hi), var(--grey-surface)); border: 1px solid var(--grey-border); }
+.card-icon-raised { background: linear-gradient(145deg, var(--s-raised-highlight), var(--s-raised-shadow)); border: 1px solid var(--s-raised-border); }
+
+.card-title-wrap { flex: 1; }
+.card-number { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--t-dim); margin-bottom: 3px; }
+.card-chevron { font-size: 14px; color: var(--t-dim); transition: transform .3s, color .3s; flex-shrink: 0; }
+.product-card.open .card-chevron { transform: rotate(180deg); color: var(--t-lav); }
+
+/* focus badge */
+.focus-badge {
+  position: absolute; top: 16px; right: 48px;
+  background: linear-gradient(145deg, var(--lav-surface-hi), var(--lav-surface));
+  border: 1px solid var(--lav-border);
+  border-radius: var(--r-pill);
+  padding: 3px 10px;
+  font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--t-lav);
+  box-shadow: 0 0 10px rgba(184,169,240,.15), var(--shadow-sm);
+  animation: legendGlow 2.5s ease-in-out infinite;
+}
+
+/* card body (expandable) */
+.card-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height .45s cubic-bezier(.4,0,.2,1);
+  position: relative; z-index: 1;
+}
+.product-card.open .card-body { max-height: 1200px; }
+.card-body-inner { padding: 0 clamp(16px,3vw,24px) clamp(16px,3vw,24px); border-top: 1px solid var(--s-border); padding-top: clamp(14px,2vw,20px); }
+
+/* features grid inside card */
+.features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 14px; }
+.feat-item { background: linear-gradient(148deg, var(--s-raised-highlight), var(--s-raised-base)); border: 1px solid var(--s-raised-border); border-radius: var(--r-md); padding: 12px 14px; }
+.feat-item-lav { background: linear-gradient(148deg, var(--lav-surface-hi), var(--lav-surface)); border-color: var(--lav-border); }
+
+/* conn tags */
+.conn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+
+/* ── ROADMAP ── */
+#roadmap { padding: clamp(40px,6vw,80px) 0; }
+
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 0;
+  position: relative;
+}
+.roadmap-grid::before {
+  content: '';
+  position: absolute;
+  left: 56px; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--lav-border) 10%, var(--s-border) 50%, transparent);
+}
+.rm-row { display: contents; }
+.rm-phase {
+  display: flex; align-items: flex-start; justify-content: flex-end;
+  padding: 22px 20px 22px 0;
+  position: relative;
+}
+.rm-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  position: absolute; right: -5px; top: 28px;
+}
+.rm-dot.active { background: var(--lav); box-shadow: 0 0 12px rgba(184,169,240,.7); }
+.rm-dot.done { background: var(--t-grey); }
+.rm-dot.future { background: var(--t-dim); }
+.rm-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--t-soft); text-align: right; line-height: 1.4; padding-top: 22px; }
+.rm-content { padding: 16px 0 16px 28px; }
+.rm-card { border-radius: var(--r-lg); padding: clamp(14px,2vw,20px); margin-bottom: 0; }
+.rm-card.active-card { background: linear-gradient(158deg, var(--lav-surface-hi), var(--lav-surface)); border: 1px solid var(--lav-border); box-shadow: 0 0 20px rgba(184,169,240,.1), var(--shadow-md), var(--gloss); }
+.rm-card.done-card { background: linear-gradient(158deg, var(--s-highlight), var(--s-base)); border: 1px solid var(--s-border); box-shadow: var(--shadow-sm), var(--gloss); }
+.rm-card.future-card { background: linear-gradient(158deg, var(--s-inset-base), var(--s-inset-shadow)); border: 1px solid var(--s-inset-border); opacity: .7; }
+.rm-products { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.rm-product-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--r-pill);
+  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .06em;
+  border: 1px solid var(--s-border);
+  background: linear-gradient(145deg, var(--s-raised-highlight), var(--s-raised-shadow));
+  color: var(--t-soft);
+}
+.rm-product-chip.active { border-color: var(--lav-border); background: linear-gradient(145deg, var(--lav-surface-hi), var(--lav-surface)); color: var(--t-lav); }
+
+/* ── CONNECTION MAP ── */
+#connections { padding: clamp(40px,6vw,80px) 0; }
+
+.conn-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+.conn-card { border-radius: var(--r-lg); padding: 16px 18px; }
+.conn-from { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.conn-icon { font-size: 20px; }
+.conn-arrow { font-size: 11px; color: var(--t-dim); }
+.conn-list { display: flex; flex-direction: column; gap: 7px; }
+.conn-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: var(--r-sm);
+  background: linear-gradient(145deg, var(--s-raised-highlight), var(--s-raised-base));
+  border: 1px solid var(--s-raised-border);
+  font-family: 'Lora', serif; font-size: 12px; color: var(--t-body);
+}
+.conn-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── ANNOTATION (sticky note style) ── */
+.annotation {
+  background: linear-gradient(148deg, #100d1e, #0c0a18);
+  border: 1px solid var(--lav-border);
+  border-left: 3px solid var(--lav-mid);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  padding: 13px 16px 13px 18px;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  margin: 20px 0;
+}
+.annotation::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, var(--lav-mid), transparent); opacity: .35; }
+
+/* ── PULL QUOTE ── */
+.pull-quote {
+  padding: 16px 18px 16px 22px;
+  background: linear-gradient(150deg, #1a1530, #12102a, #0e0c1e);
+  border: 1px solid var(--s-raised-border);
+  border-left: 2px solid var(--lav-border);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  margin: 20px 0;
+}
+.pull-quote::before { content: '\201C'; position: absolute; top: 4px; left: 8px; font-family: 'Lora', serif; font-size: 42px; line-height: 1; color: var(--lav-border); font-style: italic; }
+
+/* ── FOOTER ── */
+#footer {
+  padding: clamp(40px,6vw,80px) 0 clamp(24px,4vw,40px);
+  text-align: center;
+  border-top: 1px solid var(--s-inset-border);
+}
+.footer-logo { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px; color: var(--t-h); margin-bottom: 6px; }
+.footer-logo em { color: var(--t-lav); font-style: normal; }
+
+/* ── LAYOUT HELPERS ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+@media(max-width:640px){ .g2,.g3 { grid-template-columns: 1fr; } }
+
+/* STAT BLOCK */
+.stat-block { text-align: center; padding: 20px 16px; }
+.stat-num { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: clamp(28px,5vw,40px); line-height: 1; color: var(--t-lav); }
+.stat-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--t-soft); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <div class="nav-logo">Axara <em>Ecosystem</em></div>
+  <div class="nav-links">
+    <a class="nav-link" href="#products">Products</a>
+    <a class="nav-link" href="#roadmap">Roadmap</a>
+    <a class="nav-link" href="#connections">How they connect</a>
+  </div>
+</nav>
+
+<div class="page">
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section id="hero">
+  <p class="hero-eyebrow rv" style="animation-delay:.1s;">A coordinated suite of products</p>
+  <div class="rv" style="transition-delay:.16s;">
+    <h1 class="t-display hero-title">The <span class="shimmer-text">Axara</span> Ecosystem</h1>
+  </div>
+  <p class="rv t-body hero-sub" style="transition-delay:.24s;">
+    A global learning, creation, and productivity OS — built product by product, designed to work as one.
+  </p>
+  <div class="rv hero-badges" style="transition-delay:.32s;">
+    <span class="badge badge-active">&#9679; AcePadi — in build</span>
+    <span class="badge badge-active">&#9679; Forge Studio — in build</span>
+    <span class="badge badge-active">&#9679; Orion — in build</span>
+    <span class="badge badge-grey">Core — infrastructure</span>
+    <span class="badge badge-neutral">Axara School — planned</span>
+    <span class="badge badge-neutral">Cohort App — planned</span>
+  </div>
+
+  <!-- Mini stats -->
+  <div class="rv g3" style="transition-delay:.40s;max-width:540px;margin:0 auto;">
+    <div class="surface stat-block">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Products in the suite</div>
+    </div>
+    <div class="surface stat-block">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Currently in active build</div>
+    </div>
+    <div class="surface stat-block">
+      <div class="stat-num t-grey">1</div>
+      <div class="stat-label">Shared infrastructure layer</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ORBIT DIAGRAM
+══════════════════════════════════════════ -->
+<section id="orbit" class="container">
+  <div class="section-header rv" style="transition-delay:.1s;">
+    <p class="section-eyebrow">How it fits together</p>
+    <h2 class="t-h1" style="max-width:520px;margin:0 auto;">Every product connects back to <span class="t-lav">Core</span></h2>
+    <p class="t-body" style="color:var(--t-soft);margin-top:8px;max-width:440px;margin:8px auto 0;">Core is the invisible engine — a shared account system, economy, and data layer that makes every Axara product feel like one platform.</p>
+  </div>
+
+  <div class="rv orbit-wrap" style="transition-delay:.2s;">
+    <svg class="orbit-svg" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#3a2e60"/>
+          <stop offset="100%" stop-color="#1c1530"/>
+        </radialGradient>
+        <radialGradient id="lavGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#2a2040"/>
+          <stop offset="100%" stop-color="#140e20"/>
+        </radialGradient>
+        <filter id="glow">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow2">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Orbit rings -->
+      <circle cx="300" cy="250" r="150" fill="none" stroke="#2a2440" stroke-width="1" stroke-dasharray="4 6"/>
+      <circle cx="300" cy="250" r="215" fill="none" stroke="#1e1a30" stroke-width="1" stroke-dasharray="2 8"/>
+
+      <!-- Connection lines (Core to each) -->
+      <!-- AcePadi -->
+      <line x1="300" y1="250" x2="300" y2="90" stroke="#3a2e60" stroke-width="1.5" opacity="0.8" filter="url(#glow)"/>
+      <!-- Orion -->
+      <line x1="300" y1="250" x2="464" y2="155" stroke="#2a2440" stroke-width="1" opacity="0.5"/>
+      <!-- Forge Studio -->
+      <line x1="300" y1="250" x2="464" y2="345" stroke="#2a2440" stroke-width="1" opacity="0.5"/>
+      <!-- Axara School -->
+      <line x1="300" y1="250" x2="300" y2="410" stroke="#1e1a30" stroke-width="1" opacity="0.4"/>
+      <!-- Cohort App -->
+      <line x1="300" y1="250" x2="136" y2="345" stroke="#1e1a30" stroke-width="1" opacity="0.4"/>
+      <!-- Forge EDU (part of Forge) -->
+      <line x1="300" y1="250" x2="136" y2="155" stroke="#1e1a30" stroke-width="1" opacity="0.4"/>
+
+      <!-- CORE (centre) -->
+      <circle cx="300" cy="250" r="52" fill="url(#coreGrad)" stroke="#3a2e60" stroke-width="1.5"/>
+      <circle cx="300" cy="250" r="52" fill="none" stroke="#6050a8" stroke-width="0.5" opacity="0.5" filter="url(#glow)"/>
+      <text x="300" y="246" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="13" fill="#d4c8ff">⚙️ Core</text>
+      <text x="300" y="263" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#7a74a0" letter-spacing="1">INFRASTRUCTURE</text>
+
+      <!-- ACEPADI (top — FOCUS, glowing) -->
+      <g filter="url(#glow2)">
+        <circle cx="300" cy="88" r="42" fill="url(#lavGrad)" stroke="#5040a0" stroke-width="1.5"/>
+        <circle cx="300" cy="88" r="42" fill="none" stroke="#9080e0" stroke-width="0.8" opacity="0.7"/>
+      </g>
+      <text x="300" y="84" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="13" fill="#d4c8ff">🎓 Ace</text>
+      <text x="300" y="100" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#d4c8ff">Padi</text>
+      <rect x="272" y="136" width="56" height="14" rx="7" fill="#1c1530" stroke="#3a2e60" stroke-width="1"/>
+      <text x="300" y="147" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#9080e0" letter-spacing="1">IN BUILD</text>
+
+      <!-- ORION (top-right — FOCUS) -->
+      <g filter="url(#glow)">
+        <circle cx="464" cy="153" r="36" fill="url(#lavGrad)" stroke="#4030a0" stroke-width="1.5"/>
+      </g>
+      <text x="464" y="149" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="13" fill="#d4c8ff">🪐 Orion</text>
+      <text x="464" y="163" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#7060c0" letter-spacing="1">IN BUILD</text>
+
+      <!-- FORGE STUDIO (bottom-right — FOCUS) -->
+      <g filter="url(#glow)">
+        <circle cx="464" cy="347" r="36" fill="url(#lavGrad)" stroke="#4030a0" stroke-width="1.5"/>
+      </g>
+      <text x="464" y="340" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="11" fill="#d4c8ff">⚙️ Forge</text>
+      <text x="464" y="355" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="11" fill="#d4c8ff">Studio</text>
+      <text x="464" y="369" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#7060c0" letter-spacing="1">IN BUILD</text>
+
+      <!-- AXARA SCHOOL (bottom — planned) -->
+      <circle cx="300" cy="410" r="32" fill="#0e0c16" stroke="#1e1a2e" stroke-width="1"/>
+      <text x="300" y="404" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#524d68">🏫 Axara</text>
+      <text x="300" y="418" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#524d68">School</text>
+
+      <!-- COHORT APP (bottom-left — planned) -->
+      <circle cx="136" cy="347" r="32" fill="#0e0c16" stroke="#1e1a2e" stroke-width="1"/>
+      <text x="136" y="341" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#524d68">💼 Cohort</text>
+      <text x="136" y="355" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#524d68">App</text>
+
+      <!-- FORGE EDU (top-left — part of Forge) -->
+      <circle cx="136" cy="153" r="32" fill="#0e0c16" stroke="#1e1a2e" stroke-width="1"/>
+      <text x="136" y="147" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#524d68">🎓 Forge</text>
+      <text x="136" y="161" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#524d68">EDU</text>
+
+      <!-- Legend -->
+      <circle cx="30" cy="470" r="5" fill="#9080e0"/>
+      <text x="40" y="474" font-family="DM Mono" font-size="9" fill="#7a74a0" letter-spacing="1">IN ACTIVE BUILD</text>
+      <circle cx="200" cy="470" r="5" fill="#3d3860"/>
+      <text x="210" y="474" font-family="DM Mono" font-size="9" fill="#524d68" letter-spacing="1">PLANNED</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     PRODUCTS
+══════════════════════════════════════════ -->
+<section id="products">
+  <div class="container">
+    <div class="section-header rv">
+      <p class="section-eyebrow">The products</p>
+      <h2 class="t-h1">What each one does</h2>
+      <p class="t-body" style="color:var(--t-soft);margin-top:6px;max-width:480px;">Tap any card to read the full picture — what it is, who it's for, how it connects.</p>
+    </div>
+
+    <!-- ── ACEPADI ── -->
+    <div class="product-card focus rv" id="card-ace" style="transition-delay:.1s;">
+      <div class="focus-badge">&#9679; In active build</div>
+      <div class="card-header" onclick="toggleCard('card-ace')">
+        <div class="card-icon card-icon-lav glow-anim">🎓</div>
+        <div class="card-title-wrap">
+          <div class="card-number">Product 01</div>
+          <h3 class="t-h3" style="font-size:16px;">AcePadi</h3>
+          <p class="t-sm t-soft" style="margin-top:2px;">The academic achievement OS for Nigerian university students</p>
+        </div>
+        <span class="card-chevron">&#9660;</span>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <p class="t-body" style="margin-bottom:14px;">AcePadi turns university coursework into a structured progression game. Every lecture, every module, every exam is tracked, rewarded, and competed over. It's not a study app — it's the platform where academic identity is built.</p>
+
+          <div class="annotation">
+            <div class="t-handwrite">"Think of it as the academic equivalent of a fitness tracker — except it tracks study effort, not steps, and your ranking is visible to the whole campus."</div>
+          </div>
+
+          <div class="g2" style="margin-top:16px;">
+            <div>
+              <p class="t-label" style="margin-bottom:10px;">Core pillars</p>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                <div class="feat-item feat-item-lav"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#11088; Triple economy</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">XP (status) · Runes (utility) · Scrolls (Studio fuel) — three systems, each distinct</div></div>
+                <div class="feat-item feat-item-lav"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#127942; 4-tier league system</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Course · Faculty · Institution · National — weekly reset, promotion zones</div></div>
+                <div class="feat-item feat-item-lav"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#128220; Studio + Scrolls</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Upload notes → AI generates flashcards, MCQs, summaries. Each job costs a Scroll.</div></div>
+                <div class="feat-item feat-item-lav"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#8358; Real Naira referrals</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">₦1,200–₦3,300 per paying referral. Withdrawn to a Nigerian bank account.</div></div>
+              </div>
+            </div>
+            <div>
+              <p class="t-label" style="margin-bottom:10px;">Who it's for</p>
+              <div class="feat-item" style="margin-bottom:8px;"><div class="t-h3" style="font-size:12px;margin-bottom:3px;">&#127979; Nigerian university students</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Primary market: 1.8M+ students across Nigerian institutions, starting with University of Ibadan.</div></div>
+              <div class="feat-item" style="margin-bottom:8px;"><div class="t-h3" style="font-size:12px;margin-bottom:3px;">&#127758; International self-study users</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Studio mode works for any learner studying any material, anywhere.</div></div>
+
+              <p class="t-label" style="margin-bottom:8px;margin-top:14px;">Plan tiers</p>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:linear-gradient(145deg,var(--s-raised-highlight),var(--s-raised-base));border:1px solid var(--s-raised-border);">
+                  <div class="t-label" style="width:60px;color:var(--t-dim);">Free</div>
+                  <div class="t-sm" style="font-size:11px;">1 course · 3 Scrolls · Forum access</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:linear-gradient(145deg,var(--s-raised-highlight),var(--s-raised-base));border:1px solid var(--s-raised-border);">
+                  <div class="t-label" style="width:60px;color:var(--t-dim);">Studio</div>
+                  <div class="t-sm" style="font-size:11px;">$4/mo · For self-directed learners with own materials</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:linear-gradient(145deg,var(--lav-surface-hi),var(--lav-surface));border:1px solid var(--lav-border);">
+                  <div class="t-label" style="width:60px;color:var(--t-lav);">Scholar</div>
+                  <div class="t-sm" style="font-size:11px;">$7/mo · Full system library + leagues + Scrolls</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:linear-gradient(145deg,var(--lav-surface-hi),var(--lav-surface));border:1px solid var(--lav-border);">
+                  <div class="t-label" style="width:60px;color:var(--t-lav);">Scholar+</div>
+                  <div class="t-sm" style="font-size:11px;">$11/mo · Larger Scroll rollover + priority AI search</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="div" style="margin:18px 0;"></div>
+          <p class="t-label" style="margin-bottom:8px;">Connected to</p>
+          <div class="conn-row">
+            <span class="badge badge-lav">Core — universal account &amp; economy</span>
+            <span class="badge badge-grey">Forge Studio — content creation</span>
+            <span class="badge badge-neutral">Axara School — campus deals</span>
+            <span class="badge badge-neutral">Orion — student pipeline (via Orion Pioneers)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ORION ── -->
+    <div class="product-card focus rv" id="card-orion" style="transition-delay:.16s;">
+      <div class="focus-badge">&#9679; In active build</div>
+      <div class="card-header" onclick="toggleCard('card-orion')">
+        <div class="card-icon card-icon-lav" style="animation:float 5s ease-in-out infinite;">🪐</div>
+        <div class="card-title-wrap">
+          <div class="card-number">Product 02</div>
+          <h3 class="t-h3" style="font-size:16px;">Orion</h3>
+          <p class="t-sm t-soft" style="margin-top:2px;">Curiosity-driven learning for children aged 4–17</p>
+        </div>
+        <span class="card-chevron">&#9660;</span>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <p class="t-body" style="margin-bottom:14px;">Where AcePadi is built on prestige and competition, Orion is built on <em>wonder</em>. A child is an explorer. Knowledge is uncharted territory. Every concept mastered is a new world discovered. Orion covers the Nigerian national curriculum from age 4 through to university entrance — where AcePadi takes over.</p>
+
+          <div class="annotation">
+            <div class="t-handwrite">"A child who enters Orion at age 7 and exits into AcePadi at age 17 has spent a decade building their academic identity on Axara's platform."</div>
+          </div>
+
+          <!-- Age groups -->
+          <p class="t-label" style="margin-bottom:10px;margin-top:16px;">Four age groups — four fundamentally different products</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;margin-bottom:16px;">
+            <div class="feat-item" style="border-left:3px solid #5040a0;">
+              <div class="t-h3" style="font-size:12px;color:var(--t-lav);margin-bottom:3px;">Explorers (4–6)</div>
+              <div class="t-sm" style="font-size:11px;color:var(--t-soft);">Audio-visual only. Large-tap interactions. Pure delight, no scores shown to children.</div>
+            </div>
+            <div class="feat-item" style="border-left:3px solid #5040a0;">
+              <div class="t-h3" style="font-size:12px;color:var(--t-lav);margin-bottom:3px;">Discoverers (7–11)</div>
+              <div class="t-sm" style="font-size:11px;color:var(--t-soft);">Nigerian primary curriculum. Stars + Constellations. Personal progress only — no rankings against peers.</div>
+            </div>
+            <div class="feat-item" style="border-left:3px solid #5040a0;">
+              <div class="t-h3" style="font-size:12px;color:var(--t-lav);margin-bottom:3px;">Navigators (12–14)</div>
+              <div class="t-sm" style="font-size:11px;color:var(--t-soft);">JSS curriculum. Study skills layer. Personal bests and subject mastery ratings surface here.</div>
+            </div>
+            <div class="feat-item" style="border-left:3px solid var(--lav);box-shadow:0 0 8px rgba(184,169,240,.12);">
+              <div class="t-h3" style="font-size:12px;color:var(--t-lav);margin-bottom:3px;">Pioneers (15–17) &#8594;</div>
+              <div class="t-sm" style="font-size:11px;color:var(--t-soft);">WAEC/NECO prep. Bridges to AcePadi — account migration carries star map and academic history.</div>
+            </div>
+          </div>
+
+          <div class="g2">
+            <div>
+              <p class="t-label" style="margin-bottom:8px;">Two content layers</p>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div class="feat-item feat-item-lav"><div class="t-h3" style="font-size:11px;margin-bottom:2px;">Curriculum layer</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Everything a child is tested on, mapped to their term and year.</div></div>
+                <div class="feat-item feat-item-lav"><div class="t-h3" style="font-size:11px;margin-bottom:2px;">Wonder layer</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Beyond-curriculum curiosity content. Not assessed. Feeds intellectual appetite.</div></div>
+              </div>
+            </div>
+            <div>
+              <p class="t-label" style="margin-bottom:8px;">Monetisation</p>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div class="feat-item"><div class="t-h3" style="font-size:11px;margin-bottom:2px;">Parent subscription</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Single sub covers one child across all age groups as they grow.</div></div>
+                <div class="feat-item"><div class="t-h3" style="font-size:11px;margin-bottom:2px;">Family plan (up to 4 children)</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Discounted rate. Primary acquisition vector for Nigerian families.</div></div>
+                <div class="feat-item"><div class="t-h3" style="font-size:11px;margin-bottom:2px;">School plan</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">For institutions deploying across a year group, with teacher dashboard.</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="div" style="margin:16px 0;"></div>
+          <p class="t-label" style="margin-bottom:8px;">Connected to</p>
+          <div class="conn-row">
+            <span class="badge badge-lav">Core — shared account system</span>
+            <span class="badge badge-lav">AcePadi — Pioneer-to-university pipeline</span>
+            <span class="badge badge-grey">Forge Studio — content creation pipeline</span>
+            <span class="badge badge-neutral">Axara School — school plan integration</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FORGE STUDIO ── -->
+    <div class="product-card focus rv" id="card-forge" style="transition-delay:.22s;">
+      <div class="focus-badge">&#9679; In active build</div>
+      <div class="card-header" onclick="toggleCard('card-forge')">
+        <div class="card-icon card-icon-lav">&#9881;&#65039;</div>
+        <div class="card-title-wrap">
+          <div class="card-number">Product 03</div>
+          <h3 class="t-h3" style="font-size:16px;">Forge Studio + Forge EDU</h3>
+          <p class="t-sm t-soft" style="margin-top:2px;">The content creation engine — for learners and educators alike</p>
+        </div>
+        <span class="card-chevron">&#9660;</span>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <p class="t-body" style="margin-bottom:12px;">Forge is actually two products that share one creation engine. <strong class="t-lav">Forge Studio</strong> is the learner-facing, gamified content workspace — peer-to-peer and self-study focused. <strong class="t-lav">Forge EDU</strong> is Studio on steroids for institutions — calm, professional, teacher-centred, with certification pipelines and classroom management tools.</p>
+
+          <div class="g2" style="margin-bottom:14px;">
+            <div class="surface-lav" style="padding:14px;border-radius:var(--r-lg);">
+              <div class="t-h3 t-lav" style="margin-bottom:8px;">&#127775; Forge Studio — for learners</div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div class="t-sm" style="font-size:11px;">&#10003; Flashcard, quiz, cheatsheet, summary builder</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Visual whiteboard tool — drag, arrange, export as PDF/ebook</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Public or private libraries — sellable</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Study groups (10–25 people) with shared library + timed quizzes</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Creator economy — sell resources, earn credits, convert to cash</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Gamified XP flow keeps learners engaged during creation</div>
+              </div>
+            </div>
+            <div class="surface-grey" style="padding:14px;border-radius:var(--r-lg);">
+              <div class="t-h3" style="margin-bottom:8px;color:var(--t-grey);">&#127979; Forge EDU — for institutions</div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div class="t-sm" style="font-size:11px;">&#10003; AI lesson builder: upload notes → full structured modules</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Classroom management: assign lessons, grade quizzes, track progress</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Certification pipeline — assessable, not gamified</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Educator Forum — teachers-only resource sharing platform</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Direct sync to Axara School and Orion</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Auto-adaptive learning paths per student performance</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="annotation">
+            <div class="t-handwrite">"Forge Studio powers everything — the learner side is gamified and peer-to-peer. The educator side is supportive, calm, and institutional. One engine, two modes."</div>
+          </div>
+
+          <div class="div" style="margin:14px 0;"></div>
+          <p class="t-label" style="margin-bottom:8px;">Credit system (Forge Studio)</p>
+          <p class="t-sm" style="color:var(--t-soft);margin-bottom:10px;font-size:12px;">Credits are Forge's consumable economy — used for resource generation, study group creation, library expansion, visibility boosts, and upload capacity. Creators can convert credits to cash at an adjusted rate, or spend them on platform features.</p>
+
+          <div class="div" style="margin:14px 0;"></div>
+          <p class="t-label" style="margin-bottom:8px;">Connected to</p>
+          <div class="conn-row">
+            <span class="badge badge-lav">Core — shared account + economy engine</span>
+            <span class="badge badge-lav">AcePadi — Studio content pipeline</span>
+            <span class="badge badge-lav">Orion — content creation for children's curriculum</span>
+            <span class="badge badge-neutral">Axara School — EDU content delivery</span>
+            <span class="badge badge-neutral">Cohort App — course creation tools</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CORE ── -->
+    <div class="product-card rv" id="card-core" style="transition-delay:.28s;">
+      <div class="card-header" onclick="toggleCard('card-core')">
+        <div class="card-icon card-icon-raised">&#9898;</div>
+        <div class="card-title-wrap">
+          <div class="card-number">Infrastructure</div>
+          <h3 class="t-h3" style="font-size:16px;">Core — The System Backbone</h3>
+          <p class="t-sm t-soft" style="margin-top:2px;">The invisible engine connecting every Axara product</p>
+        </div>
+        <span class="card-chevron">&#9660;</span>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <p class="t-body" style="margin-bottom:14px;">Core is never seen by users — but it's what makes every Axara product feel like one platform rather than six separate apps. Every account, every economy action, every data point flows through Core.</p>
+
+          <div class="features-grid">
+            <div class="feat-item"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#128100; Universal Account System</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">One login. Access every Axara product. Shared identity across AcePadi, Orion, Forge, School.</div></div>
+            <div class="feat-item"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#9651; Economy Engine</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">XP, coins, ranks, seasons — the shared logic that powers all products' progression systems.</div></div>
+            <div class="feat-item"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#128202; Data &amp; Analytics Layer</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Cross-product insights — which content works, where users drop off, what drives retention.</div></div>
+            <div class="feat-item"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#128274; Security &amp; API Gateway</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Rate control, authentication, and secure inter-product communication.</div></div>
+            <div class="feat-item"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#128276; Notifications Engine</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Shared engagement logic — streak reminders, league resets, achievement unlocks across all products.</div></div>
+          </div>
+
+          <div class="pull-quote" style="margin-top:16px;">
+            <div class="t-sm" style="padding-left:18px;font-style:italic;color:var(--t-body);">Core is what makes Axara an ecosystem rather than a collection of apps. It's also very hard to copy — and very easy to scale.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AXARA SCHOOL ── -->
+    <div class="product-card rv" id="card-school" style="transition-delay:.34s;">
+      <div class="card-header" onclick="toggleCard('card-school')">
+        <div class="card-icon card-icon-raised">&#127979;</div>
+        <div class="card-title-wrap">
+          <div class="card-number">Product 04</div>
+          <h3 class="t-h3" style="font-size:16px;">Axara School</h3>
+          <p class="t-sm t-soft" style="margin-top:2px;">For real schools and virtual institutions — the institution layer</p>
+        </div>
+        <span class="card-chevron">&#9660;</span>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <p class="t-body" style="margin-bottom:14px;">Axara School combines institutional management with Orion-style gamified learning. It serves two distinct groups under one roof: real schools managing existing students, and creators building virtual institutions from scratch.</p>
+
+          <div class="g2">
+            <div>
+              <p class="t-label" style="margin-bottom:8px;">For real schools</p>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div class="t-sm" style="font-size:11px;">&#10003; Student management — admissions, attendance, grades</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Teacher suite — lesson uploads, assignments, class analytics</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Gamified learning linked to school curriculum</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Admin dashboard — department and school-level insights</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Content powered by Forge EDU</div>
+              </div>
+            </div>
+            <div>
+              <p class="t-label" style="margin-bottom:8px;">For virtual institutions</p>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div class="t-sm" style="font-size:11px;">&#10003; Build a digital school under your own brand</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Upload video, text, or Orion-style interactive courses</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Manage class progress, run cohorts, sell access</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Leaderboards, custom gamification, branded certificates</div>
+                <div class="t-sm" style="font-size:11px;">&#10003; Integrated with Forge Studio + EDU</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="div" style="margin:14px 0;"></div>
+          <p class="t-label" style="margin-bottom:8px;">Connected to</p>
+          <div class="conn-row">
+            <span class="badge badge-lav">Core — universal accounts</span>
+            <span class="badge badge-grey">Forge EDU — teacher content tools</span>
+            <span class="badge badge-grey">Forge Studio — creator content</span>
+            <span class="badge badge-neutral">Orion — school plan + teacher dashboard</span>
+            <span class="badge badge-neutral">AcePadi — campus deals</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COHORT APP ── -->
+    <div class="product-card rv" id="card-cohort" style="transition-delay:.40s;">
+      <div class="card-header" onclick="toggleCard('card-cohort')">
+        <div class="card-icon card-icon-raised">&#128188;</div>
+        <div class="card-title-wrap">
+          <div class="card-number">Product 05</div>
+          <h3 class="t-h3" style="font-size:16px;">Cohort App</h3>
+          <p class="t-sm t-soft" style="margin-top:2px;">Community learning hub for tech, design, business, and Axara-specific training</p>
+        </div>
+        <span class="card-chevron">&#9660;</span>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <p class="t-body" style="margin-bottom:14px;">Cohort is cohort-based learning for adults — structured tracks, mentors, weekly checkpoints, and real community. It's also Axara's public-facing talent pipeline: the people who build on Axara's products can train here.</p>
+
+          <div class="features-grid">
+            <div class="feat-item"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#128736;&#65039; Tracks</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Dev, Business, Educator, Content Creator — each a distinct learning pathway with milestones.</div></div>
+            <div class="feat-item"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#128104;&#8205;&#127979; Mentors &amp; checkpoints</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Real people reviewing weekly work. Community discussion groups per track.</div></div>
+            <div class="feat-item"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#10022; XP &amp; certifications</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Axara XP for completing tracks. Shareable certificates for external use.</div></div>
+            <div class="feat-item"><div class="t-h3" style="font-size:12px;margin-bottom:2px;">&#128640; Axara pipeline</div><div class="t-sm" style="font-size:11px;color:var(--t-soft);">Top performers funnelled toward Axara products — contributors, builders, creators.</div></div>
+          </div>
+
+          <div class="div" style="margin:14px 0;"></div>
+          <p class="t-label" style="margin-bottom:8px;">Connected to</p>
+          <div class="conn-row">
+            <span class="badge badge-lav">Core — shared XP and accounts</span>
+            <span class="badge badge-grey">Forge Studio — course creation tools</span>
+            <span class="badge badge-neutral">Axara School — virtual institution mode</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ROADMAP
+══════════════════════════════════════════ -->
+<section id="roadmap">
+  <div class="container">
+    <div class="section-header rv">
+      <p class="section-eyebrow">The plan</p>
+      <h2 class="t-h1">Launch roadmap</h2>
+      <p class="t-body" style="color:var(--t-soft);margin-top:6px;max-width:480px;">Products launch in order of readiness and strategic priority. AcePadi, Forge Studio, and Orion are the current active build.</p>
+    </div>
+
+    <div class="roadmap-grid rv" style="transition-delay:.1s;">
+
+      <!-- PHASE 0 — done -->
+      <div class="rm-row">
+        <div class="rm-phase">
+          <div class="rm-label t-dim">Phase 0<br>Complete</div>
+          <div class="rm-dot done"></div>
+        </div>
+        <div class="rm-content">
+          <div class="rm-card done-card">
+            <div class="t-h3 t-grey" style="margin-bottom:6px;">Foundation built</div>
+            <p class="t-sm" style="color:var(--t-soft);margin-bottom:10px;">System blueprints, design systems, page contracts, economy architecture, and brand identity locked across AcePadi, Orion, and Forge Studio.</p>
+            <div class="rm-products">
+              <span class="rm-product-chip">&#9989; AcePadi Blueprint v2</span>
+              <span class="rm-product-chip">&#9989; Design Systems locked</span>
+              <span class="rm-product-chip">&#9989; Orion Architecture</span>
+              <span class="rm-product-chip">&#9989; Forge Spec</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 1 — active -->
+      <div class="rm-row">
+        <div class="rm-phase">
+          <div class="rm-label t-lav">Phase 1<br>Now</div>
+          <div class="rm-dot active"></div>
+        </div>
+        <div class="rm-content">
+          <div class="rm-card active-card">
+            <div class="t-h3 t-lav" style="margin-bottom:6px;">&#9679; Active build — three products in parallel</div>
+            <p class="t-sm" style="color:var(--t-body);margin-bottom:10px;">Core engineering across AcePadi (auth, economy engine, course map, Studio), Forge Studio (resource builder, credit system, study groups), and Orion (age group architecture, Mission Control, parent interface).</p>
+            <div class="rm-products">
+              <span class="rm-product-chip active">&#9679; AcePadi V1</span>
+              <span class="rm-product-chip active">&#9679; Forge Studio</span>
+              <span class="rm-product-chip active">&#9679; Orion</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 2 -->
+      <div class="rm-row">
+        <div class="rm-phase">
+          <div class="rm-label t-dim">Phase 2<br>Q2 2026</div>
+          <div class="rm-dot future"></div>
+        </div>
+        <div class="rm-content">
+          <div class="rm-card future-card">
+            <div class="t-h3" style="margin-bottom:6px;color:var(--t-soft);">AcePadi V1 launches — UI Ibadan pilot</div>
+            <p class="t-sm" style="color:var(--t-dim);margin-bottom:10px;">Soft launch targeting 500 pioneer students across 3 faculties at University of Ibadan. Seeded ambassadors, first leagues, Studio live. Forge Studio enters beta for external creators.</p>
+            <div class="rm-products">
+              <span class="rm-product-chip">AcePadi V1 launch</span>
+              <span class="rm-product-chip">Forge Studio beta</span>
+              <span class="rm-product-chip">Orion Explorer tier live</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 3 -->
+      <div class="rm-row">
+        <div class="rm-phase">
+          <div class="rm-label t-dim">Phase 3<br>Q3 2026</div>
+          <div class="rm-dot future"></div>
+        </div>
+        <div class="rm-content">
+          <div class="rm-card future-card">
+            <div class="t-h3" style="margin-bottom:6px;color:var(--t-soft);">Scale to 3 institutions · Orion family launch</div>
+            <p class="t-sm" style="color:var(--t-dim);margin-bottom:10px;">AcePadi expands to 3 institutions targeting 500 active students and ₦1M GMV. Orion full multi-age launch with parent dashboard. Forge EDU enters development.</p>
+            <div class="rm-products">
+              <span class="rm-product-chip">AcePadi 3 institutions</span>
+              <span class="rm-product-chip">Orion full launch</span>
+              <span class="rm-product-chip">Forge EDU dev start</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 4 -->
+      <div class="rm-row">
+        <div class="rm-phase">
+          <div class="rm-label t-dim">Phase 4<br>Q4 2026+</div>
+          <div class="rm-dot future"></div>
+        </div>
+        <div class="rm-content">
+          <div class="rm-card future-card">
+            <div class="t-h3" style="margin-bottom:6px;color:var(--t-soft);">Ecosystem completes · Axara School · Cohort App</div>
+            <p class="t-sm" style="color:var(--t-dim);margin-bottom:10px;">AcePadi V2 Discovery Engine and Spotlight tiers. Axara School beta with institutional partners. Cohort App first tracks go live. Core fully operational across all products.</p>
+            <div class="rm-products">
+              <span class="rm-product-chip">AcePadi V2</span>
+              <span class="rm-product-chip">Axara School beta</span>
+              <span class="rm-product-chip">Cohort App v1</span>
+              <span class="rm-product-chip">Core full rollout</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     HOW THEY CONNECT
+══════════════════════════════════════════ -->
+<section id="connections">
+  <div class="container">
+    <div class="section-header rv">
+      <p class="section-eyebrow">The ecosystem logic</p>
+      <h2 class="t-h1">How the products support each other</h2>
+      <p class="t-body" style="color:var(--t-soft);margin-top:6px;max-width:520px;">This isn't just a portfolio of apps. Each product feeds users, content, and revenue back into the others.</p>
+    </div>
+
+    <div class="conn-map">
+
+      <!-- AcePadi feeds -->
+      <div class="conn-card surface-lav rv" style="transition-delay:.1s;">
+        <div class="conn-from">
+          <span class="conn-icon">🎓</span>
+          <div class="t-h3 t-lav" style="font-size:13px;">AcePadi</div>
+          <span class="conn-arrow">feeds &#8594;</span>
+        </div>
+        <div class="conn-list">
+          <div class="conn-item"><div class="conn-dot" style="background:var(--lav);"></div><div><strong class="t-lav">Forge Studio</strong> — students use Studio for self-study. Scroll purchases = revenue.</div></div>
+          <div class="conn-item"><div class="conn-dot" style="background:var(--lav);"></div><div><strong class="t-lav">Axara School</strong> — campus deals bring whole institutions in at once.</div></div>
+          <div class="conn-item"><div class="conn-dot" style="background:var(--t-grey);"></div><div><strong>Core</strong> — all XP, Rune, and economy data flows to the shared engine.</div></div>
+        </div>
+      </div>
+
+      <!-- Orion feeds -->
+      <div class="conn-card surface-lav rv" style="transition-delay:.16s;">
+        <div class="conn-from">
+          <span class="conn-icon">🪐</span>
+          <div class="t-h3 t-lav" style="font-size:13px;">Orion</div>
+          <span class="conn-arrow">feeds &#8594;</span>
+        </div>
+        <div class="conn-list">
+          <div class="conn-item"><div class="conn-dot" style="background:var(--lav);"></div><div><strong class="t-lav">AcePadi</strong> — Pioneer students (15–17) migrate to AcePadi with academic history and star map.</div></div>
+          <div class="conn-item"><div class="conn-dot" style="background:var(--lav);"></div><div><strong class="t-lav">Axara School</strong> — school plan integrates with teacher dashboard and class management.</div></div>
+          <div class="conn-item"><div class="conn-dot" style="background:var(--t-grey);"></div><div><strong>Core</strong> — 10-year academic identity data feeds the shared analytics layer.</div></div>
+        </div>
+      </div>
+
+      <!-- Forge Studio feeds -->
+      <div class="conn-card surface-grey rv" style="transition-delay:.22s;">
+        <div class="conn-from">
+          <span class="conn-icon">⚙️</span>
+          <div class="t-h3 t-grey" style="font-size:13px;">Forge Studio</div>
+          <span class="conn-arrow">feeds &#8594;</span>
+        </div>
+        <div class="conn-list">
+          <div class="conn-item"><div class="conn-dot" style="background:var(--lav);"></div><div><strong class="t-lav">AcePadi</strong> — Studio content gets adopted into system library. Creators earn on the platform.</div></div>
+          <div class="conn-item"><div class="conn-dot" style="background:var(--lav);"></div><div><strong class="t-lav">Orion</strong> — teachers build curriculum-aligned content using the same creation tools.</div></div>
+          <div class="conn-item"><div class="conn-dot" style="background:var(--t-grey);"></div><div><strong>Axara School</strong> — EDU mode gives institutions the full teacher-grade toolset.</div></div>
+        </div>
+      </div>
+
+      <!-- The pipeline -->
+      <div class="conn-card surface rv" style="transition-delay:.28s;grid-column: 1 / -1;">
+        <div style="padding:16px 18px;">
+          <p class="t-label" style="margin-bottom:10px;">The long-term retention play — the student pipeline</p>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="text-align:center;padding:10px 14px;border-radius:var(--r-md);background:linear-gradient(145deg,var(--lav-surface-hi),var(--lav-surface));border:1px solid var(--lav-border);">
+              <div style="font-size:18px;margin-bottom:3px;">🪐</div>
+              <div class="t-label t-lav">Orion</div>
+              <div class="t-sm" style="font-size:10px;color:var(--t-soft);">Age 4–17</div>
+            </div>
+            <div style="flex:1;text-align:center;font-size:11px;color:var(--t-dim);font-family:'DM Mono',monospace;letter-spacing:.08em;">━━━━ PIONEER BRIDGE ━━━━&#8594;</div>
+            <div style="text-align:center;padding:10px 14px;border-radius:var(--r-md);background:linear-gradient(145deg,var(--lav-surface-hi),var(--lav-surface));border:1px solid var(--lav-border);">
+              <div style="font-size:18px;margin-bottom:3px;">🎓</div>
+              <div class="t-label t-lav">AcePadi</div>
+              <div class="t-sm" style="font-size:10px;color:var(--t-soft);">Age 17+</div>
+            </div>
+            <div style="flex:1;text-align:center;font-size:11px;color:var(--t-dim);font-family:'DM Mono',monospace;letter-spacing:.08em;">━━━━━ COHORT/FORGE ━━━━&#8594;</div>
+            <div style="text-align:center;padding:10px 14px;border-radius:var(--r-md);background:linear-gradient(145deg,var(--grey-surface-hi),var(--grey-surface));border:1px solid var(--grey-border);">
+              <div style="font-size:18px;margin-bottom:3px;">💼</div>
+              <div class="t-label t-grey">Cohort</div>
+              <div class="t-sm" style="font-size:10px;color:var(--t-soft);">Career learning</div>
+            </div>
+          </div>
+          <div class="annotation" style="margin:14px 0 0;">
+            <div class="t-handwrite">"A child who enters Orion at 7 exits into AcePadi at 17 — with their star map, academic history, and identity intact. This is a decade of platform loyalty, built one product at a time."</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer id="footer">
+  <div class="container">
+    <div class="footer-logo rv">Axara <em>Ecosystem</em></div>
+    <p class="rv t-label" style="transition-delay:.1s;margin-top:4px;margin-bottom:24px;opacity:.5;">A global learning, creation and productivity OS — built product by product.</p>
+    <div class="rv" style="transition-delay:.18s;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <span class="badge badge-active">&#9679; AcePadi — in build</span>
+      <span class="badge badge-active">&#9679; Orion — in build</span>
+      <span class="badge badge-active">&#9679; Forge Studio — in build</span>
+      <span class="badge badge-neutral">Core — infrastructure</span>
+      <span class="badge badge-neutral">Axara School — planned</span>
+      <span class="badge badge-neutral">Cohort App — planned</span>
+    </div>
+  </div>
+</footer>
+
+</div><!-- end page -->
+
+<script>
+/* ── SCROLL REVEAL ── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      const el = e.target;
+      const delay = parseFloat(el.style.transitionDelay || 0) * 1000;
+      setTimeout(()=>{
+        el.classList.add('in');
+        // trigger progress bars
+        el.querySelectorAll('.prog-fill').forEach(pf => {
+          const w = pf.style.getPropertyValue('--w') || pf.getAttribute('data-w');
+          if(w) pf.style.width = w;
+        });
+      }, delay);
+      observer.unobserve(el);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.rv,.rvl,.rvr,.rvs').forEach(el => observer.observe(el));
+
+/* ── TOGGLE CARD ── */
+function toggleCard(id){
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+  // trigger reveals inside
+  if(card.classList.contains('open')){
+    setTimeout(()=>{
+      card.querySelectorAll('.rv,.rvl,.rvr,.feat-item').forEach((el,i)=>{
+        el.style.opacity='0';el.style.transform='translateY(12px)';
+        setTimeout(()=>{el.style.opacity='1';el.style.transform='translateY(0)';el.style.transition='opacity .4s ease,transform .4s ease';},i*30);
+      });
+    },50);
+  }
+}
+
+/* ── NAV ACTIVE ── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+window.addEventListener('scroll', ()=>{
+  let cur = '';
+  sections.forEach(s=>{ if(window.scrollY >= s.offsetTop - 80) cur = s.id; });
+  navLinks.forEach(l=>{ l.style.color = l.getAttribute('href')==='#'+cur ? 'var(--t-lav)' : ''; });
+}, {passive:true});
+</script>
+</body>
+</html>
